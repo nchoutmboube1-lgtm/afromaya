@@ -6,7 +6,7 @@ import { useDebounced, useLoad } from '../hooks'
 import { Loaded, Pager } from '../components/Feedback'
 import type { ProductIssue } from '../types'
 
-const issues: ProductIssue[] = ['no_price', 'out_of_stock', 'no_category', 'no_weight', 'no_translation', 'no_min_age']
+const issues: ProductIssue[] = ['no_price', 'out_of_stock', 'no_category', 'no_weight', 'no_translation']
 const ages: AgeFilter[] = ['none', '16', '18']
 
 export function ProductsPage() {
@@ -57,9 +57,6 @@ export function ProductsPage() {
           </select>
         </label>
       </div>
-      {Boolean(counts.data?.no_min_age) && issue !== 'no_min_age' && (
-        <p><Link to={`/products?issue=no_min_age`}>{t('products.checkDrinks', { n: counts.data?.no_min_age ?? 0 })}</Link></p>
-      )}
       <Loaded from={list} lines={8}>
         {({ data, meta }) => data.length === 0 ? (
           <div className="notice">

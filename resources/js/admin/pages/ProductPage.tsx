@@ -16,6 +16,8 @@ const blank: Product = {
   price_cents: null, stock: null, low_stock_threshold: 5, weight_g: null, length_mm: null, width_mm: null, height_mm: null,
   storage: 'ambient', min_age: null, contains_alcohol: false, available: true, published: false, images: [],
 }
+/** The API sets the same age when none is sent. */
+const DEFAULT_ALCOHOL_AGE = 18
 
 export function ProductPage() {
   const { id = 'new' } = useParams()
@@ -170,12 +172,11 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
           <Field label={t('product.sku')} error={shown('sku')}><input {...bind('sku')} aria-invalid={Boolean(shown('sku'))} /></Field>
           <Field label={t('product.minAge')}>
             <select value={minAge ?? ''} onChange={(e) => setMinAge(e.target.value ? Number(e.target.value) : null)}>
-              <option value="">{t('product.minAgeNone')}</option><option value="16">16</option><option value="18">18</option>
+              <option value="" disabled={alcoholic}>{t('product.minAgeNone')}</option><option value="16">16</option><option value="18">18</option>
             </select>
           </Field>
         </div>
-        <label className="check"><input type="checkbox" checked={alcoholic} onChange={(e) => setAlcoholic(e.target.checked)} />{t('product.containsAlcohol')}</label>
-        {alcoholic && !minAge && <p className="problem">{t('product.ageNeeded')}</p>}
+        <label className="check"><input type="checkbox" checked={alcoholic} onChange={(e) => { setAlcoholic(e.target.checked); if (e.target.checked) setMinAge((age) => age ?? DEFAULT_ALCOHOL_AGE) }} />{t('product.containsAlcohol')}</label>
       </fieldset>
       <fieldset>
         <legend>{t('product.shipping')}</legend>

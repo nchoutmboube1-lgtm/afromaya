@@ -85,7 +85,7 @@ export interface Product {
   height_mm: number | null
   storage: Storage
   min_age: number | null
-  /** Without a minimum age, such a product is held back from sale. */
+  /** Such a product always has a minimum age, 18 unless staff choose 16. */
   contains_alcohol: boolean
   /** Off when the shop has none left, for products whose stock is not counted. */
   available: boolean
@@ -93,7 +93,7 @@ export interface Product {
   images: ProductImage[]
 }
 export type ProductInput = Omit<Product, 'id' | 'images'>
-export type ProductIssue = 'no_price' | 'out_of_stock' | 'no_category' | 'no_weight' | 'no_translation' | 'no_min_age'
+export type ProductIssue = 'no_price' | 'out_of_stock' | 'no_category' | 'no_weight' | 'no_translation'
 export type ProductIssues = Record<ProductIssue, number>
 
 export interface Category { id: number; slug: string; name: Localized; image_url: string | null; position: number; products_count: number }

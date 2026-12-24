@@ -12,12 +12,12 @@ import { useLoad } from '../useLoad';
 import { usePageTitle } from '../usePageTitle';
 
 const inputs = {
-    name: { type: 'text', autoComplete: 'name', api: 'customer.name' },
-    phone: { type: 'tel', autoComplete: 'tel', api: 'customer.phone' },
-    email: { type: 'email', autoComplete: 'email', api: 'customer.email' },
-    street: { type: 'text', autoComplete: 'street-address', api: 'address.street' },
-    postal_code: { type: 'text', autoComplete: 'postal-code', api: 'address.postal_code' },
-    city: { type: 'text', autoComplete: 'address-level2', api: 'address.city' },
+    name: { type: 'text', maxLength: 50, autoComplete: 'name', api: 'customer.name' },
+    phone: { type: 'tel', maxLength: 30, autoComplete: 'tel', api: 'customer.phone' },
+    email: { type: 'email', maxLength: 80, autoComplete: 'email', api: 'customer.email' },
+    street: { type: 'text', maxLength: 50, autoComplete: 'street-address', api: 'address.street' },
+    postal_code: { type: 'text', maxLength: 5, autoComplete: 'postal-code', api: 'address.postal_code' },
+    city: { type: 'text', maxLength: 40, autoComplete: 'address-level2', api: 'address.city' },
 } as const;
 
 type Field = keyof typeof inputs;
@@ -40,6 +40,7 @@ function createReference(): string {
 function check(field: Field, value: string, t: Texts): string | undefined {
     const text = value.trim();
     if (!text) return t.checkout.required[field];
+    if (field === 'phone' && !/^\+?[\d\s/()-]{6,30}$/.test(text)) return t.checkout.phoneFormat;
     if (field === 'email' && !/^\S+@\S+\.\S+$/.test(text)) return t.checkout.emailFormat;
     if (field === 'postal_code' && !/^\d{5}$/.test(text)) return t.checkout.postalFormat;
     return undefined;
@@ -59,11 +60,11 @@ export function CheckoutPage() {
     const [failure, setFailure] = useState('');
     const [waitingForPrice, setWaitingForPrice] = useState(false);
     const [sending, setSending] = useState(false);
-    const [reference] = useState(createReference);
+    const [reference, setReference] = useState(createReference);
 
     const items = toItems(lines);
-    const quote = useLoad<Quote | null>(JSON.stringify([lang, items, code, address]), (signal) =>
-        items.length ? getQuote({ items, delivery_option: code || null, address }, signal) : Promise.resolve(null),
+    const quote = useLoad<Quote | null>(JSON.stringify([lang, items, code, address]), () =>
+        items.length ? getQuote({ items, delivery_option: code || null, address }) : Promise.resolve(null),
     );
     // Pendant un recalcul, l'ancien prix ne doit pas passer pour le bon.
     const currentQuote = quote.loading ? null : quote.data;
@@ -144,6 +145,8 @@ export function CheckoutPage() {
             }
         } catch (error) {
             setSending(false);
+            // Réponse reçue : cet essai est clos. Sans réponse, la commande existe peut-être déjà.
+            if (error instanceof ApiError) setReference(createReference());
             if (error instanceof ApiError && error.status === 409) {
                 setFailure(t.checkout.totalChanged);
                 quote.retry();
@@ -157,11 +160,11 @@ export function CheckoutPage() {
             const known = new Set<string>();
             for (const field of visible) {
                 known.add(inputs[field].api);
-                const message = error.fields[inputs[field].api]?.[0];
+                const message = error.errors[inputs[field].api]?.[0];
                 if (message) fromServer[field] = message;
             }
             setErrors(fromServer);
-            const others = Object.entries(error.fields).filter(([key]) => !known.has(key));
+            const others = Object.entries(error.errors).filter(([key]) => !known.has(key));
             setFailure(
                 others.map(([, messages]) => messages[0]).join(' ') ||
                     (Object.keys(fromServer).length ? '' : t.checkout.failed),
@@ -212,11 +215,13 @@ export function CheckoutPage() {
                                     )}
                                 </span>
                                 <strong>
-                                    {o.price_cents === null
-                                        ? t.ticket.deliveryNeedsAddress
-                                        : o.price_cents === 0
-                                          ? t.ticket.free
-                                          : price(o.price_cents)}
+                                    {!o.available
+                                        ? null
+                                        : o.price_cents === null
+                                          ? t.ticket.deliveryNeedsAddress
+                                          : o.price_cents === 0
+                                            ? t.ticket.free
+                                            : price(o.price_cents)}
                                 </strong>
                             </label>
                         ))}
@@ -233,6 +238,7 @@ export function CheckoutPage() {
                                     id={field}
                                     type={inputs[field].type}
                                     autoComplete={inputs[field].autoComplete}
+                                    maxLength={inputs[field].maxLength}
                                     inputMode={field === 'postal_code' ? 'numeric' : undefined}
                                     value={values[field]}
                                     aria-invalid={Boolean(errors[field])}

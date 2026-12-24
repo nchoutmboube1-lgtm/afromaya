@@ -27,7 +27,15 @@ export function ProductTile({ product }: { product: Product }) {
             </div>
             <div className="shelf-price">
                 <b>{product.price_cents === null ? '–' : price(product.price_cents)}</b>
-                <span>{product.unit_price_label}</span>
+                <span>
+                    {product.regular_price_cents !== null && (
+                        <>
+                            {t.product.instead(price(product.regular_price_cents))}
+                            <br />
+                        </>
+                    )}
+                    {product.unit_price_label}
+                </span>
             </div>
         </article>
     );

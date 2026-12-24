@@ -9,8 +9,8 @@ export function AddToCart({ product, label }: { product: Product; label: string 
     const { quantityOf, setQuantity } = useCart();
 
     if (quantityOf(product.slug) > 0) return <Stepper product={product} />;
-    if (!product.in_stock) return <span className="unavailable">{t.product.outOfStock}</span>;
     if (product.price_cents === null) return <span className="unavailable">{t.product.noPrice}</span>;
+    if (!product.in_stock) return <span className="unavailable">{t.product.outOfStock}</span>;
     return (
         <button
             type="button"

@@ -1,4 +1,4 @@
-import { MAX_QUANTITY, useCart } from '../cart';
+import { useCart } from '../cart';
 import { useTexts } from '../i18n';
 import type { Product } from '../types';
 import { Icon } from './Icon';
@@ -20,7 +20,7 @@ export function Stepper({ product }: { product: Product }) {
             <b aria-live="polite">{quantity}</b>
             <button
                 type="button"
-                disabled={quantity >= MAX_QUANTITY || !product.in_stock}
+                disabled={quantity >= product.max_quantity}
                 onClick={() => setQuantity(product, quantity + 1)}
                 aria-label={t.product.more(product.name)}
             >

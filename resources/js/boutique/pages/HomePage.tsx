@@ -12,8 +12,7 @@ import { useProducts } from '../useProducts';
 
 function Aisles({ categories, current }: { categories: Category[]; current: string }) {
     const { t } = useTexts();
-    const total = categories.reduce((sum, category) => sum + category.products_count, 0);
-    const entries = [{ slug: '', name: t.home.all, products_count: total, image_url: null }, ...categories];
+    const entries = [{ slug: '', name: t.home.all, products_count: null, image_url: null }, ...categories];
 
     return (
         <nav className="aisles" aria-label={t.home.aisles}>
@@ -25,7 +24,7 @@ function Aisles({ categories, current }: { categories: Category[]; current: stri
                 >
                     {category.image_url && <img src={category.image_url} alt="" width="32" height="32" loading="lazy" />}
                     <span>{category.name}</span>
-                    <span>{category.products_count}</span>
+                    {category.products_count !== null && <span>{category.products_count}</span>}
                 </Link>
             ))}
         </nav>

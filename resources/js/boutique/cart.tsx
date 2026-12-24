@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { OrderItem, Product } from './types';
 
 const STORAGE_KEY = 'boutique.panier';
-export const MAX_QUANTITY = 99;
 
 export interface CartLine {
     product: Product;
@@ -30,6 +29,7 @@ function readStored(): CartLine[] {
             (line): line is CartLine =>
                 typeof line?.product?.slug === 'string' &&
                 typeof line.product.price_cents === 'number' &&
+                typeof line.product.max_quantity === 'number' &&
                 Number.isInteger(line.quantity) &&
                 line.quantity > 0,
         );
@@ -53,15 +53,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }, [lines]);
 
     const setQuantity = useCallback((product: Product, quantity: number) => {
-        const next = Math.min(quantity, MAX_QUANTITY);
         setLines((current) => {
-            if (next <= 0) return current.filter((line) => line.product.slug !== product.slug);
+            if (quantity <= 0) return current.filter((line) => line.product.slug !== product.slug);
             if (current.some((line) => line.product.slug === product.slug)) {
                 return current.map((line) =>
-                    line.product.slug === product.slug ? { product, quantity: next } : line,
+                    line.product.slug === product.slug ? { product, quantity } : line,
                 );
             }
-            return [...current, { product, quantity: next }];
+            return [...current, { product, quantity }];
         });
     }, []);
 

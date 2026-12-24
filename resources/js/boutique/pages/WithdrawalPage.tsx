@@ -48,7 +48,7 @@ export function WithdrawalPage() {
             const found: Errors = {};
             if (error instanceof ApiError) {
                 for (const field of fields) {
-                    const message = error.fields[field.api]?.[0];
+                    const message = error.errors[field.api]?.[0];
                     if (message) found[field.name] = message;
                 }
             }

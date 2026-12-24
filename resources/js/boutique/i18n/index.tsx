@@ -1,16 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { setApiLanguage } from '../api';
+import { setApiLocale, type Locale } from '@shared/api';
+import { formatCents, formatDateTime } from '@shared/format';
 import { de, type Texts } from './de';
 import { en } from './en';
 import { fr } from './fr';
 
 const STORAGE_KEY = 'boutique.langue';
 
-export const languages = { de: 'Deutsch', fr: 'Français', en: 'English' } as const;
-export type Language = keyof typeof languages;
+export type Language = Locale;
+export const languages: Record<Language, string> = { de: 'Deutsch', fr: 'Français', en: 'English' };
 
 const texts: Record<Language, Texts> = { de, fr, en };
-const locales: Record<Language, string> = { de: 'de-DE', fr: 'fr-FR', en: 'en-IE' };
 
 interface Translation {
     lang: Language;
@@ -31,7 +31,7 @@ function initialLanguage(): Language {
         // Stockage refusé : on garde l'allemand.
     }
     const lang = stored && stored in languages ? (stored as Language) : 'de';
-    setApiLanguage(lang);
+    setApiLocale(lang);
     return lang;
 }
 
@@ -42,22 +42,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         document.documentElement.lang = lang;
     }, [lang]);
 
-    const value = useMemo<Translation>(() => {
-        const money = new Intl.NumberFormat(locales[lang], { style: 'currency', currency: 'EUR' });
-        const moment = new Intl.DateTimeFormat(locales[lang], {
-            weekday: 'short',
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: 'Europe/Berlin',
-        });
-        return {
+    const value = useMemo<Translation>(
+        () => ({
             lang,
             t: texts[lang],
-            price: (cents) => money.format(cents / 100),
-            dateTime: (iso) => moment.format(new Date(iso)),
+            price: (cents) => formatCents(cents, lang),
+            dateTime: (iso) => formatDateTime(iso, lang, { weekday: 'short', hour: '2-digit', minute: '2-digit' }),
             setLang: (next) => {
                 // Avant le rendu : les requêtes relancées partent déjà dans la nouvelle langue.
-                setApiLanguage(next);
+                setApiLocale(next);
                 try {
                     localStorage.setItem(STORAGE_KEY, next);
                 } catch {
@@ -65,8 +58,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
                 }
                 setLangState(next);
             },
-        };
-    }, [lang]);
+        }),
+        [lang],
+    );
 
     return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

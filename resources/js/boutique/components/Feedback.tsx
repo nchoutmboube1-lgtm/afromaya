@@ -25,7 +25,7 @@ export function Feedback({ number, token }: { number: string; token: string }) {
         }
         setState('sending');
         try {
-            await sendFeedback(number, token, { rating, issue, comment: issue ? comment.trim() : '' });
+            await sendFeedback(number, token, { rating, issue: issue ? 'problem' : null, comment: issue ? comment.trim() : '' });
             setState('sent');
         } catch {
             setState('error');

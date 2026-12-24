@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import type { OrderStatus } from '@shared/types';
 import { ApiError, getOrder } from '../api';
 import { Feedback } from '../components/Feedback';
 import { Notice } from '../components/Notice';
 import { Receipt } from '../components/Ticket';
 import { useTexts } from '../i18n';
 import { shop } from '../shop';
-import type { OrderStatus, OrderTracking } from '../types';
+import type { OrderTracking } from '../types';
 import { useLoad } from '../useLoad';
 import { usePageTitle } from '../usePageTitle';
 
@@ -90,7 +91,7 @@ function Road({ order }: { order: OrderTracking }) {
 
 function Tracking({ number, token }: { number: string; token: string }) {
     const { t, dateTime, price } = useTexts();
-    const { data, error, retry } = useLoad(`${number}|${token}`, (signal) => getOrder(number, token, signal));
+    const { data, error, retry } = useLoad(`${number}|${token}`, () => getOrder(number, token));
     const [last, setLast] = useState<OrderTracking | null>(null);
     useEffect(() => {
         if (data) setLast(data);
@@ -172,6 +173,11 @@ function Tracking({ number, token }: { number: string; token: string }) {
                 {(status === 'delivery_failed' || status === 'cancelled') && (
                     <a href={`tel:${shop.phone.replace(/\s/g, '')}`} className="button">
                         {t.tracking.call}, {shop.phone}
+                    </a>
+                )}
+                {order.carrier_tracking_url && !finished && (
+                    <a href={order.carrier_tracking_url} target="_blank" rel="noreferrer" className="button-outline">
+                        {t.tracking.live}
                     </a>
                 )}
                 {status !== 'cancelled' && status !== 'pending_payment' && <Road order={order} />}

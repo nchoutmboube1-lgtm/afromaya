@@ -23,11 +23,11 @@ export function useProducts(lang: string, category: string, q: string) {
     }
 
     useEffect(() => {
-        const controller = new AbortController();
+        let current = true;
         setState((previous) => ({ ...previous, status: 'loading' }));
-        getProducts({ category, q, page: wanted.page }, controller.signal).then(
+        getProducts({ category, q, page: wanted.page }).then(
             (result) => {
-                if (controller.signal.aborted) return;
+                if (!current) return;
                 setState((previous) => ({
                     products: wanted.page === 1 ? result.products : [...previous.products, ...result.products],
                     page: wanted.page,
@@ -36,7 +36,7 @@ export function useProducts(lang: string, category: string, q: string) {
                 }));
             },
             () => {
-                if (controller.signal.aborted) return;
+                if (!current) return;
                 setState((previous) => ({
                     ...previous,
                     products: wanted.page === 1 ? [] : previous.products,
@@ -44,7 +44,9 @@ export function useProducts(lang: string, category: string, q: string) {
                 }));
             },
         );
-        return () => controller.abort();
+        return () => {
+            current = false;
+        };
     }, [lang, category, q, wanted]);
 
     const loadMore = useCallback(() => setWanted({ page: state.page + 1, attempt: 0 }), [state.page]);

@@ -1,3 +1,5 @@
+import type { OrderStatus, Storage } from '@shared/types';
+
 export interface Category {
     slug: string;
     name: string;
@@ -10,14 +12,18 @@ export interface Product {
     name: string;
     format: string | null;
     price_cents: number | null;
+    /** Prix habituel, seulement pendant une promotion. */
+    regular_price_cents: number | null;
     unit_price_label: string | null;
     in_stock: boolean;
+    max_quantity: number;
     image_url: string | null;
+    thumbnail_url: string | null;
     category: Pick<Category, 'slug' | 'name'> | null;
     min_age: number | null;
     /** Consigne (Pfand), en plus du prix. */
     deposit_cents: number | null;
-    storage: 'ambient' | 'fresh' | 'frozen';
+    storage: Storage;
 }
 
 export interface ProductDetail extends Product {
@@ -28,6 +34,7 @@ export interface ProductDetail extends Product {
     producer: string | null;
     origin: string | null;
     alcohol_percent: number | null;
+    images: { url: string; thumbnail_url: string; alt: string }[];
     related: Product[];
 }
 
@@ -94,19 +101,6 @@ export interface OrderReceipt {
     payment_url: string | null;
 }
 
-export type OrderStatus =
-    | 'pending_payment'
-    | 'received'
-    | 'preparing'
-    | 'prepared'
-    | 'handed_over'
-    | 'on_the_way'
-    | 'delivered'
-    | 'delivery_failed'
-    | 'ready'
-    | 'collected'
-    | 'cancelled';
-
 export interface OrderTracking {
     number: string;
     status: OrderStatus;
@@ -115,11 +109,12 @@ export interface OrderTracking {
     timeline: { status: OrderStatus; at: string }[];
     feedback_given: boolean;
     payment_url: string | null;
+    carrier_tracking_url: string | null;
 }
 
 export interface FeedbackInput {
     rating: number;
-    issue: boolean;
+    issue: 'problem' | null;
     comment: string;
 }
 

@@ -33,15 +33,16 @@ class ShopTest extends TestCase
         $this->getJson('/api/v1/categories')->assertJsonPath('data.0.products_count', 1);
     }
 
-    public function test_alcohol_is_held_back_until_its_minimum_age_is_set(): void
+    public function test_alcohol_asks_for_18_years_unless_staff_set_16(): void
     {
-        $beer = Product::factory()->create(['contains_alcohol' => true]);
+        $drink = Product::factory()->create(['contains_alcohol' => true]);
+        $this->getJson('/api/v1/products')->assertJsonCount(1, 'data')->assertJsonPath('data.0.min_age', 18);
 
-        $this->getJson('/api/v1/products')->assertJsonCount(0, 'data');
-        $this->getJson("/api/v1/products/{$beer->slug}")->assertNotFound();
+        $drink->update(['min_age' => 16]);
+        $this->getJson('/api/v1/products')->assertJsonPath('data.0.min_age', 16);
 
-        $beer->update(['min_age' => 16]);
-        $this->getJson('/api/v1/products')->assertJsonCount(1, 'data')->assertJsonPath('data.0.min_age', 16);
+        $drink->update(['min_age' => null]);
+        $this->getJson('/api/v1/products')->assertJsonPath('data.0.min_age', 18);
     }
 
     public function test_texts_follow_the_language_and_fall_back_to_the_original(): void
@@ -120,6 +121,7 @@ class ShopTest extends TestCase
         File::put("{$folder}/categories.json", json_encode([['source_id' => 71, 'slug' => 'produits-surgeles', 'name' => 'Surgelés', 'description' => '', 'image' => null]]));
         File::put("{$folder}/products.json", json_encode([
             [...$row, 'source_id' => 10, 'slug' => 'jus', 'name' => 'Jus &amp; Co', 'description' => '<p>Frais [cite : a.jpg]<script>x()</script></p><ul><li><p>Format : $800\\text{ g}$</p></li></ul>', 'price_cents' => 500, 'variants' => []],
+            [...$row, 'source_id' => 2411, 'slug' => 'kadji', 'name' => 'Bière', 'description' => 'Bière camerounaise', 'price_cents' => 300, 'variants' => []],
             [...$row, 'source_id' => 11, 'slug' => 'pack', 'name' => 'Pack', 'description' => '', 'price_cents' => 2000, 'variants' => array_map(
                 fn (int $id, string $taste): array => ['source_id' => $id, 'attributes' => [['name' => 'Goût', 'value' => $taste]], 'price_cents' => 2000, 'regular_price_cents' => 2000, 'sale_price_cents' => null, 'in_stock' => true, 'images' => ['images/a.png']],
                 [12, 13], ['cocktail', 'fruits rouges'],
@@ -130,11 +132,15 @@ class ShopTest extends TestCase
         $juice = Product::firstWhere('source_id', 10);
         $this->assertSame(['Jus & Co', "Frais\n– Format : 800 g", 'produits-surgeles'], [$juice->translate('name'), $juice->translate('description'), $juice->category->slug]);
         $this->assertSame('frozen', $juice->storage->value);
-        $this->assertSame(['pack-cocktail', 'pack-fruits-rouges'], Product::where('source_id', '>', 10)->orderBy('id')->pluck('slug')->all());
+        $this->assertSame(['pack-cocktail', 'pack-fruits-rouges'], Product::whereIn('source_id', [12, 13])->orderBy('id')->pluck('slug')->all());
+
+        $beer = Product::firstWhere('source_id', 2411);
+        $this->assertSame(['fr' => 'Bière', 'de' => 'Kadji Beer – Einzelflasche', 'en' => 'Kadji Beer – Single bottle'], $beer->name);
+        $this->assertSame([true, 18, 'Bière camerounaise'], [$beer->contains_alcohol, $beer->min_age, $beer->translate('description', 'fr')]);
 
         $juice->update(['price_cents' => 999]);
         $this->artisan('catalogue:import', ['folder' => $folder])->assertSuccessful();
-        $this->assertSame([3, 999], [Product::count(), $juice->refresh()->price_cents]);
+        $this->assertSame([4, 999], [Product::count(), $juice->refresh()->price_cents]);
         File::deleteDirectory($folder);
     }
 }

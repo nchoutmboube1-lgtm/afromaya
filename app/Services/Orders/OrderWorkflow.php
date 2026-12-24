@@ -191,6 +191,8 @@ class OrderWorkflow
     }
 
     /**
+     * Writes before it reads: SQLite then waits for other writers, where it would refuse a transaction that read first.
+     *
      * @template TResult
      *
      * @param  callable(Order): TResult  $change
@@ -198,7 +200,11 @@ class OrderWorkflow
      */
     private function locked(Order $order, callable $change): mixed
     {
-        $result = DB::transaction(fn (): mixed => $change(Order::lockForUpdate()->findOrFail($order->id)));
+        $result = DB::transaction(function () use ($order, $change): mixed {
+            Order::whereKey($order->id)->toBase()->update(['updated_at' => DB::raw('updated_at')]);
+
+            return $change(Order::lockForUpdate()->findOrFail($order->id));
+        });
         $order->refresh();
 
         return $result;

@@ -51,8 +51,10 @@ class OrderPlacer
             throw new HttpException(409, __('shop.total_changed'));
         }
 
+        $number = $this->newNumber();
+
         try {
-            $order = DB::transaction(fn (): Order => $this->store($data, $quote, $user));
+            $order = DB::transaction(fn (): Order => $this->store($number, $data, $quote, $user));
         } catch (UniqueConstraintViolationException $exception) {
             return $this->alreadyPlaced($data) ?? throw $exception;
         }
@@ -84,13 +86,13 @@ class OrderPlacer
     /**
      * @param  array<string, mixed>  $data
      */
-    private function store(array $data, CartQuote $quote, ?User $user): Order
+    private function store(string $number, array $data, CartQuote $quote, ?User $user): Order
     {
         $option = $quote->selected;
         $address = $option->isPickup() ? [] : $data['address'];
 
         $order = Order::create([
-            'number' => $this->newNumber(),
+            'number' => $number,
             'tracking_token' => Str::random(48),
             'client_reference' => $data['client_reference'] ?? null,
             'user_id' => $user?->id,

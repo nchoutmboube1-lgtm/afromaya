@@ -38,6 +38,8 @@ export interface ProductDetail extends Product {
     related: Product[];
 }
 
+export type Sort = '' | 'price_asc' | 'price_desc';
+
 export interface ProductPage {
     products: Product[];
     hasMore: boolean;

@@ -1,9 +1,13 @@
 import { useCart } from '../cart';
+import { flyToCart } from '../flyToCart';
 import { useTexts } from '../i18n';
 import type { Product } from '../types';
 import { Stepper } from './Stepper';
 
-/** Bouton d'ajout, remplacé par le réglage de quantité une fois le produit sur le ticket. */
+/**
+ * Bouton d'ajout, remplacé par le réglage de quantité une fois le produit sur le ticket.
+ * La photo qui vole est `[data-fly]`, dans le bloc `[data-fly-area]` autour du bouton.
+ */
 export function AddToCart({ product, label }: { product: Product; label: string }) {
     const { t } = useTexts();
     const { quantityOf, setQuantity } = useCart();
@@ -15,7 +19,10 @@ export function AddToCart({ product, label }: { product: Product; label: string 
         <button
             type="button"
             className="button"
-            onClick={() => setQuantity(product, 1)}
+            onClick={(event) => {
+                flyToCart(event.currentTarget.closest('[data-fly-area]')?.querySelector('[data-fly]'));
+                setQuantity(product, 1);
+            }}
             aria-label={t.product.addNamed(product.name)}
         >
             {label}

@@ -2,6 +2,8 @@ import type { Texts } from './de';
 
 export const fr: Texts = {
     nav: {
+        close: 'Fermer',
+        cartPage: 'Ouvrir le ticket en page entière',
         track: 'Suivre ma commande',
         cart: 'Voir le ticket',
         search: 'Rechercher un produit',
@@ -10,6 +12,26 @@ export const fr: Texts = {
         skip: 'Aller au contenu',
     },
     home: {
+        stars: 'Produits en vitrine',
+        previous: 'Produit précédent',
+        next: 'Produit suivant',
+        pause: 'Arrêter le défilement',
+        play: 'Lancer le défilement',
+        aislesTitle: 'Nos rayons',
+        discover: 'À découvrir',
+        sort: 'Trier',
+        sortName: 'De A à Z',
+        sortUp: 'Prix croissant',
+        sortDown: 'Prix décroissant',
+        meal: 'Composez votre plat',
+        mealIntro: 'Choisissez une base, une sauce et un goût. Les trois vont ensemble sur le ticket.',
+        mealAdd: 'Mettre les trois sur le ticket',
+        store: 'Le magasin',
+        deliveryTitle: 'La livraison',
+        delivery: 'À Berlin par coursier, partout en Allemagne par DHL. Le prix s’affiche avant le paiement.',
+        paymentTitle: 'Le paiement',
+        payment: 'Avec Apple Pay, Google Pay, PayPal ou Klarna.',
+        mealParts: { base: 'La base', sauce: 'La sauce', taste: 'Le goût' },
         title: 'Remplissez le ticket, on vous livre',
         aisles: 'Rayons',
         all: 'Tout',
@@ -21,6 +43,7 @@ export const fr: Texts = {
         results: (q) => `Recherche : ${q}`,
     },
     product: {
+        fromAge: (age) => `dès ${age} ans`,
         add: 'Ajouter',
         addLong: 'Ajouter au ticket',
         addNamed: (name) => `Ajouter ${name}`,

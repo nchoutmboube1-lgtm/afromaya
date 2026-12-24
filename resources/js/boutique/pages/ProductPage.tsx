@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, getProduct } from '../api';
 import { useCart } from '../cart';
+import { ALL, aislePath } from '../components/AisleMenu';
 import { AddToCart } from '../components/AddToCart';
 import { Icon } from '../components/Icon';
 import { Notice } from '../components/Notice';
 import { ProductImage } from '../components/ProductImage';
+import { ProductTile } from '../components/ProductTile';
 import { useTexts } from '../i18n';
+import { toneAt } from '../selection';
 import type { ProductDetail } from '../types';
 import { useLoad } from '../useLoad';
 import { usePageTitle } from '../usePageTitle';
@@ -15,11 +18,13 @@ function Gallery({ product }: { product: ProductDetail }) {
     const { t } = useTexts();
     const [shown, setShown] = useState(0);
     const image = product.images[shown];
-    if (!image) return <ProductImage product={product} alt={product.name} />;
+    if (!image) return <ProductImage product={product} alt={product.name} large eager />;
 
     return (
         <>
-            <img key={image.url} src={image.url} alt={image.alt || product.name} />
+            <span key={image.url} className="photo">
+                <img src={image.url} alt={image.alt || product.name} data-fly="" />
+            </span>
             {product.images.length > 1 && (
                 <div className="gallery">
                     {product.images.map((item, index) => (
@@ -82,7 +87,7 @@ export function ProductPage() {
     if (error) {
         const missing = error instanceof ApiError && error.status === 404;
         return (
-            <div className="wrap">
+            <div className="wrap plain-page">
                 {missing ? (
                     <Notice>
                         {t.product.gone} <Link to="/">{t.home.showAll}</Link>
@@ -97,17 +102,21 @@ export function ProductPage() {
     }
     if (!product || product.slug !== slug) return <div className="wrap page-loading" aria-busy="true" />;
 
+    const aisle = product.category;
+    // Une couleur fixe par rayon, tirée de son adresse.
+    const tone = toneAt([...(aisle?.slug ?? product.slug)].reduce((sum, letter) => sum + letter.charCodeAt(0), 0));
+
     return (
-        <div className="wrap">
-            <Link to="/" className="back">
-                <Icon name="previous" />
-                {t.product.back}
-            </Link>
-            <div className="product">
+        <>
+            <div className={`product tone-${tone}`} data-fly-area="">
                 <div className="product-stage">
                     <Gallery key={product.slug} product={product} />
                 </div>
                 <div>
+                    <Link to={aislePath(aisle?.slug ?? ALL)} className="back">
+                        <Icon name="previous" />
+                        {aisle?.name ?? t.product.back}
+                    </Link>
                     <h1>{product.name}</h1>
                     {product.price_cents !== null && (
                         <div className="product-price">
@@ -119,8 +128,12 @@ export function ProductPage() {
                                         <br />
                                     </>
                                 )}
-                                {[product.format, product.unit_price_label].filter(Boolean).join(', ')}
-                                <br />
+                                {[product.format, product.unit_price_label].filter(Boolean).map((text) => (
+                                    <Fragment key={text}>
+                                        {text}
+                                        <br />
+                                    </Fragment>
+                                ))}
                                 {t.product.tax}
                                 {product.deposit_cents !== null && (
                                     <>
@@ -143,28 +156,22 @@ export function ProductPage() {
                         <p className="product-note">{t.product.storage[product.storage]}</p>
                     )}
                     {product.min_age !== null && <p className="product-note">{t.product.age(product.min_age)}</p>}
-                    {product.description && <p className="product-description">{product.description}</p>}
                 </div>
             </div>
-            <ProductFacts product={product} />
+            <div className="wrap product-texts">
+                {product.description && <p className="product-description">{product.description}</p>}
+                <ProductFacts product={product} />
+            </div>
             {product.related.length > 0 && (
-                <section className="related">
-                    <h2>{t.product.related}</h2>
-                    <div>
-                        {product.related.slice(0, 3).map((item) => (
-                            <Link key={item.slug} to={`/produkte/${item.slug}`}>
-                                <ProductImage product={item} />
-                                <span>
-                                    <b>{item.name}</b>
-                                    {[item.format, item.price_cents !== null && price(item.price_cents)]
-                                        .filter(Boolean)
-                                        .join(', ')}
-                                </span>
-                            </Link>
+                <section className="wrap">
+                    <h2 className="section-title">{t.product.related}</h2>
+                    <div className="shelf">
+                        {product.related.slice(0, 4).map((item, i) => (
+                            <ProductTile key={item.slug} product={item} index={i} />
                         ))}
                     </div>
                 </section>
             )}
-        </div>
+        </>
     );
 }

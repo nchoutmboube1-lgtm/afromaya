@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getProducts } from './api';
-import type { Product } from './types';
+import type { Product, Sort } from './types';
 
 interface State {
     products: Product[];
@@ -10,10 +10,10 @@ interface State {
 }
 
 /** Produits d'un rayon ou d'une recherche, chargés page par page. */
-export function useProducts(lang: string, category: string, q: string) {
+export function useProducts(lang: string, category: string, q: string, sort: Sort) {
     const [state, setState] = useState<State>({ products: [], page: 0, hasMore: false, status: 'loading' });
     const [wanted, setWanted] = useState({ page: 1, attempt: 0 });
-    const filters = `${lang}|${category}|${q}`;
+    const filters = `${lang}|${category}|${q}|${sort}`;
     const [loadedFilters, setLoadedFilters] = useState(filters);
 
     if (filters !== loadedFilters) {
@@ -25,7 +25,7 @@ export function useProducts(lang: string, category: string, q: string) {
     useEffect(() => {
         let current = true;
         setState((previous) => ({ ...previous, status: 'loading' }));
-        getProducts({ category, q, page: wanted.page }).then(
+        getProducts({ category, q, sort, page: wanted.page }).then(
             (result) => {
                 if (!current) return;
                 setState((previous) => ({
@@ -47,7 +47,7 @@ export function useProducts(lang: string, category: string, q: string) {
         return () => {
             current = false;
         };
-    }, [lang, category, q, wanted]);
+    }, [lang, category, q, sort, wanted]);
 
     const loadMore = useCallback(() => setWanted({ page: state.page + 1, attempt: 0 }), [state.page]);
     const retry = useCallback(() => setWanted((w) => ({ ...w, attempt: w.attempt + 1 })), []);

@@ -2,6 +2,8 @@ import type { Texts } from './de';
 
 export const en: Texts = {
     nav: {
+        close: 'Close',
+        cartPage: 'Open the receipt as a page',
         track: 'Track my order',
         cart: 'View receipt',
         search: 'Search for a product',
@@ -10,6 +12,26 @@ export const en: Texts = {
         skip: 'Skip to content',
     },
     home: {
+        stars: 'Products in the window',
+        previous: 'Previous product',
+        next: 'Next product',
+        pause: 'Stop the slideshow',
+        play: 'Start the slideshow',
+        aislesTitle: 'Our aisles',
+        discover: 'Worth discovering',
+        sort: 'Sort',
+        sortName: 'A to Z',
+        sortUp: 'Price, low to high',
+        sortDown: 'Price, high to low',
+        meal: 'Build your dish',
+        mealIntro: 'Choose a base, a sauce and a seasoning. All three go on the receipt together.',
+        mealAdd: 'Put all three on the receipt',
+        store: 'The store',
+        deliveryTitle: 'Delivery',
+        delivery: 'By courier in Berlin, by DHL across Germany. You see the price before you pay.',
+        paymentTitle: 'Payment',
+        payment: 'With Apple Pay, Google Pay, PayPal or Klarna.',
+        mealParts: { base: 'Base', sauce: 'Sauce', taste: 'Seasoning' },
         title: 'Fill the receipt, we deliver',
         aisles: 'Aisles',
         all: 'Everything',
@@ -21,6 +43,7 @@ export const en: Texts = {
         results: (q) => `Search: ${q}`,
     },
     product: {
+        fromAge: (age) => `from age ${age}`,
         add: 'Add',
         addLong: 'Add to receipt',
         addNamed: (name) => `Add ${name}`,

@@ -11,7 +11,7 @@ export function CartPage() {
     usePageTitle(t.ticket.title);
 
     return (
-        <div className="wrap cart-page">
+        <div className="wrap plain-page cart-page">
             <Link to="/" className="back">
                 <Icon name="previous" />
                 {t.checkout.back}

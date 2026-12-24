@@ -3,6 +3,7 @@ import { useCart } from '../cart';
 import { useTexts } from '../i18n';
 import { shop } from '../shop';
 import type { Quote } from '../types';
+import { ProductImage } from './ProductImage';
 import { Stepper } from './Stepper';
 
 /** Papier du ticket, partagé par le panier et le suivi de commande. */
@@ -54,6 +55,7 @@ export function Ticket({ children, delivery }: Props) {
                                 const problems = quote?.problems.filter((p) => p.product_slug === product.slug);
                                 return (
                                     <li key={product.slug}>
+                                        <ProductImage product={product} />
                                         <b>{product.name}</b>
                                         <span>{price((product.price_cents ?? 0) * quantity)}</span>
                                         <Stepper product={product} />

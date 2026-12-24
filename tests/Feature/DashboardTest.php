@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\Role;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,6 +113,10 @@ class DashboardTest extends TestCase
         $this->postJson('/api/v1/admin/products', ['name' => ['fr' => '']])->assertUnprocessable();
         $this->getJson('/api/v1/admin/products/issues')
             ->assertJsonPath('data', ['no_price' => 0, 'out_of_stock' => 0, 'no_category' => 0, 'no_weight' => 1, 'no_translation' => 1]);
+
+        Product::factory()->create(['min_age' => 16]);
+        $this->getJson('/api/v1/admin/products?min_age=16')->assertJsonCount(1, 'data')->assertJsonPath('data.0.min_age', 16);
+        $this->getJson('/api/v1/admin/products?min_age=none')->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id);
 
         $upload = fn (): array => $this->postJson("/api/v1/admin/products/{$id}/images", ['image' => UploadedFile::fake()->image('a.jpg', 2000, 1000)])->assertOk()->json('data.images');
         $upload();

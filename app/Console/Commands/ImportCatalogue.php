@@ -45,11 +45,13 @@ class ImportCatalogue extends Command
             $this->importCategory($row, $position);
         }
 
-        $categories = Category::whereNotNull('source_id')->get()->keyBy('source_id');
+        $categories = Category::whereNotNull('source_id')->orderBy('position')->get();
 
         $this->withProgressBar(File::json("{$this->folder}/products.json"), function (array $row) use ($categories): void {
             foreach ($this->withoutVariants($row) as $product) {
-                $this->importProduct($product, $categories->only($product['category_source_ids'])->first());
+                $this->importProduct($product, $categories->first(
+                    fn (Category $category): bool => in_array($category->source_id, $product['category_source_ids']),
+                ));
             }
         });
 
@@ -191,6 +193,15 @@ class ImportCatalogue extends Command
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = preg_replace('/[^\S\n]+/u', ' ', $text);
 
-        return trim(preg_replace("/ *\n */", "\n", preg_replace("/\n\s*\n\s*/", "\n\n", $text)));
+        // Leftovers of the tool the old texts were written with: "[cite : photo.jpg]" and "$250$ g".
+        $text = preg_replace('/\s*\[cite\s?:[^\]]*\]/u', '', $text);
+        $text = str_replace(['\%', '^\circ'], ['%', ' °'], $text);
+        $text = preg_replace('/\\\\text\{([^}]*)\}/', '$1', $text);
+        $text = preg_replace('/\$([^$\n]{1,30})\$/', '$1', $text);
+        $text = preg_replace('/ *\n */', "\n", $text);
+        $text = preg_replace('/^–\n+/mu', '– ', $text);
+        $text = preg_replace('/\n+(?=– )/u', "\n", $text);
+
+        return trim(preg_replace('/\n{3,}/', "\n\n", $text));
     }
 }

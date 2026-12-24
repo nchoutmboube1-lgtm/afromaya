@@ -26,6 +26,7 @@ class ProductController extends Controller
             'q' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer'],
             'issue' => ['nullable', Rule::in(self::ISSUES)],
+            'min_age' => ['nullable', 'in:none,16,18'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -34,6 +35,7 @@ class ProductController extends Controller
                 ->when($filters['q'] ?? null, fn (Builder $query, string $terms) => $query->search($terms))
                 ->when($filters['category_id'] ?? null, fn (Builder $query, string $id) => $query->where('category_id', $id))
                 ->when($filters['issue'] ?? null, fn (Builder $query, string $issue) => $this->withIssue($query, $issue))
+                ->when($filters['min_age'] ?? null, fn (Builder $query, string $age) => $query->where('min_age', $age === 'none' ? null : (int) $age))
                 ->orderBy('search_text')->orderBy('id')
                 ->paginate($filters['per_page'] ?? 25)->withQueryString(),
         );

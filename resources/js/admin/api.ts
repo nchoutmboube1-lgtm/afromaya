@@ -17,9 +17,9 @@ export const whenSignedOut = (handler: () => void) => { onSignedOut = handler }
 const csrfToken = () =>
   decodeURIComponent(document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='))?.slice(11) ?? '')
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, base = BASE): Promise<T> {
   const isForm = body instanceof FormData
-  const response = await fetch(BASE + path, {
+  const response = await fetch(base + path, {
     method,
     credentials: 'same-origin',
     headers: {
@@ -54,6 +54,10 @@ export const api = {
   login: async (email: string, password: string) => {
     await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
     return data<User>(request('POST', '/login', { email, password }))
+  },
+  resetPassword: async (input: { token: string; email: string; password: string; password_confirmation: string }) => {
+    await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' })
+    return request('POST', '/auth/password/reset', input, '/api/v1')
   },
   logout: () => request<null>('POST', '/logout'),
 

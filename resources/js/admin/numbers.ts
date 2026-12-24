@@ -17,6 +17,13 @@ export function parseCount(input: string): number | null | undefined {
   return /^\d{1,9}$/.test(s) ? Number(s) : undefined
 }
 
+/** 0 to 100 with one or two decimals. */
+export function parsePercent(input: string): number | null | undefined {
+  const s = input.trim().replace(',', '.')
+  if (!s) return null
+  return /^\d{1,3}(\.\d{1,2})?$/.test(s) && Number(s) <= 100 ? Number(s) : undefined
+}
+
 /** Centimetres typed with one decimal, kept as millimetres. */
 export function parseCm(input: string): number | null | undefined {
   const s = input.trim().replace(',', '.')

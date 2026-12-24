@@ -35,6 +35,8 @@ export interface OrderDetail extends OrderRow {
   items: { id: number; name: Localized; quantity: number; storage: Storage; min_age: number | null }[]
   timeline: { status: OrderStatus; at: string }[]
   delivery_proof: string | null
+  /** What the API lets this person do next. */
+  next_statuses: OrderStatus[]
 }
 
 export interface Page<T> { data: T[]; meta: { current_page: number; last_page: number; total: number; status_counts?: Partial<Record<OrderStatus, number>> } }
@@ -53,6 +55,17 @@ export interface Product {
   sku: string | null
   name: Localized
   description: Localized
+  ingredients: Localized
+  allergens: Localized
+  storage_instructions: Localized
+  format: string | null
+  /** Net contents, from which the shop shows the price per kilo or litre. */
+  content_amount: number | null
+  content_unit: 'g' | 'ml' | null
+  deposit_cents: number | null
+  alcohol_percent: number | null
+  producer: string | null
+  origin: string | null
   category_id: number | null
   price_cents: number | null
   stock: number | null

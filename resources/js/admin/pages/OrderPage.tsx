@@ -8,9 +8,7 @@ import { useToast } from '../components/Toast'
 import { Loaded } from '../components/Feedback'
 import { Confirm } from '../components/Dialog'
 import { Flags, NextStepButton, StatusBadge } from '../components/orders'
-import type { OrderDetail, OrderStatus } from '../types'
-
-const cancellable: OrderStatus[] = ['pending_payment', 'received', 'preparing', 'prepared', 'ready', 'delivery_failed']
+import type { OrderDetail } from '../types'
 
 export function OrderPage({ back }: { back: string }) {
   const { number = '' } = useParams()
@@ -73,7 +71,7 @@ function Order({ order: o, reload, back }: { order: OrderDetail; reload: () => v
           {o.delivery_proof && <p>{t('order.proof', { text: o.delivery_proof })}</p>}
           <h2 className="spaced">{t('order.history')}</h2>
           <ol className="history">{o.timeline.map((s) => <li key={s.status + s.at}><span>{t(`status.${s.status}`)}</span><time dateTime={s.at}>{dateTime(s.at)}</time></li>)}</ol>
-          {user.role !== 'preparer' && cancellable.includes(o.status) && <button className="btn quiet spaced" onClick={() => setAsking(true)}>{t('order.cancel')}</button>}
+          {o.next_statuses.includes('cancelled') && <button className="btn quiet spaced" onClick={() => setAsking(true)}>{t('order.cancel')}</button>}
         </section>
       </div>
       {asking && <Confirm title={t('order.cancel')} text={t('order.cancelConfirm', { n: o.number })} action={t('order.cancel')} busy={busy} onConfirm={cancel} onClose={() => setAsking(false)} />}

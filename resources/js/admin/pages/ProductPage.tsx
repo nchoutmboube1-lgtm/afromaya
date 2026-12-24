@@ -6,11 +6,13 @@ import { useLoad } from '../hooks'
 import { useToast } from '../components/Toast'
 import { Loaded } from '../components/Feedback'
 import { Confirm } from '../components/Dialog'
-import { formatCm, formatPrice, parseCm, parseCount, parsePrice } from '../numbers'
+import { formatCm, formatPrice, parseCm, parseCount, parsePercent, parsePrice } from '../numbers'
 import type { Category, Locale, Product, ProductInput, Storage } from '../types'
 
+const none = { de: '', fr: '', en: '' }
 const blank: Product = {
-  id: 0, sku: null, name: { de: '', fr: '', en: '' }, description: { de: '', fr: '', en: '' }, category_id: null,
+  id: 0, sku: null, name: none, description: none, ingredients: none, allergens: none, storage_instructions: none,
+  format: null, content_amount: null, content_unit: null, deposit_cents: null, alcohol_percent: null, producer: null, origin: null, category_id: null,
   price_cents: null, stock: null, low_stock_threshold: 5, weight_g: null, length_mm: null, width_mm: null, height_mm: null,
   storage: 'ambient', min_age: null, published: false, images: [],
 }
@@ -35,16 +37,21 @@ function Field({ label, error, hint, children }: { label: string; error?: string
 }
 
 function ProductForm({ product, categories }: { product: Product; categories: Category[] }) {
-  const { t, text, locale, error: explain } = useI18n()
+  const { t, text, money, locale, error: explain } = useI18n()
   const toast = useToast()
   const navigate = useNavigate()
   const separator = locale === 'en' ? '.' : ','
   const [lang, setLang] = useState<Locale>('de')
   const [name, setName] = useState(product.name)
-  const [description, setDescription] = useState(product.description)
+  const [texts, setTexts] = useState({
+    description: product.description, ingredients: product.ingredients, allergens: product.allergens, storage_instructions: product.storage_instructions,
+  })
+  const [unit, setUnit] = useState<'g' | 'ml'>(product.content_unit ?? 'g')
   const [raw, setRaw] = useState({
     price: formatPrice(product.price_cents, separator), sku: product.sku ?? '', stock: String(product.stock ?? ''), threshold: String(product.low_stock_threshold ?? ''),
     weight: String(product.weight_g ?? ''), length: formatCm(product.length_mm, separator), width: formatCm(product.width_mm, separator), height: formatCm(product.height_mm, separator),
+    format: product.format ?? '', content: String(product.content_amount ?? ''), deposit: formatPrice(product.deposit_cents, separator),
+    alcohol: String(product.alcohol_percent ?? '').replace('.', separator), producer: product.producer ?? '', origin: product.origin ?? '',
   })
   const [category, setCategory] = useState(product.category_id)
   const [storage, setStorage] = useState<Storage>(product.storage)
@@ -59,17 +66,22 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
   const values = {
     price: parsePrice(raw.price), stock: parseCount(raw.stock), threshold: parseCount(raw.threshold), weight: parseCount(raw.weight),
     length: parseCm(raw.length), width: parseCm(raw.width), height: parseCm(raw.height),
+    content: parseCount(raw.content), deposit: parsePrice(raw.deposit), alcohol: parsePercent(raw.alcohol),
   }
   const problems: Record<string, string | undefined> = {
     name: name.de.trim() ? undefined : t('product.nameMissing'),
     price: values.price === undefined ? t('product.priceInvalid') : undefined,
+    deposit: values.deposit === undefined ? t('product.priceInvalid') : undefined,
+    alcohol: values.alcohol === undefined ? t('product.alcoholInvalid') : undefined,
   }
-  for (const k of ['stock', 'threshold', 'weight', 'length', 'width', 'height'] as const) problems[k] = values[k] === undefined ? t('product.numberInvalid') : undefined
-  const serverKey: Record<string, string> = { name: 'name.de', price: 'price_cents', threshold: 'low_stock_threshold', weight: 'weight_g', length: 'length_mm', width: 'width_mm', height: 'height_mm' }
+  for (const k of ['stock', 'threshold', 'content', 'weight', 'length', 'width', 'height'] as const) problems[k] = values[k] === undefined ? t('product.numberInvalid') : undefined
+  const serverKey: Record<string, string> = { name: 'name.de', price: 'price_cents', threshold: 'low_stock_threshold', weight: 'weight_g', length: 'length_mm', width: 'width_mm', height: 'height_mm', content: 'content_amount', deposit: 'deposit_cents', alcohol: 'alcohol_percent' }
   const shown = (k: string) => (checked[k] ? problems[k] : undefined) ?? server[serverKey[k] ?? k]?.[0]
   const missing = [
     !name.de.trim() && t('product.name'), values.price == null && t('products.price'), category === null && t('products.category'),
   ].filter(Boolean)
+  const unitPrice = values.price && values.content
+    ? t('product.unitPrice', { price: money(Math.round(values.price * 1000 / values.content)), unit: unit === 'g' ? 'kg' : 'l' }) : undefined
   const isPublished = published && missing.length === 0
 
   const bind = (k: keyof typeof raw) => ({
@@ -89,9 +101,10 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
       return
     }
     const input: ProductInput = {
-      sku: raw.sku.trim() || null, name, description, category_id: category, price_cents: values.price ?? null, stock: values.stock ?? null,
+      sku: raw.sku.trim() || null, name, ...texts, category_id: category, price_cents: values.price ?? null, stock: values.stock ?? null,
       low_stock_threshold: values.threshold ?? null, weight_g: values.weight ?? null, length_mm: values.length ?? null, width_mm: values.width ?? null,
-      height_mm: values.height ?? null, storage, min_age: minAge, published: isPublished,
+      height_mm: values.height ?? null, format: raw.format.trim() || null, content_amount: values.content || null, content_unit: values.content ? unit : null,
+      deposit_cents: values.deposit ?? null, alcohol_percent: values.alcohol ?? null, producer: raw.producer.trim() || null, origin: raw.origin.trim() || null, storage, min_age: minAge, published: isPublished,
     }
     setBusy(true); setServer({})
     try {
@@ -124,9 +137,11 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
         <Field label={`${t('product.name')} (${t(`common.lang.${lang}`)})`} error={lang === 'de' ? shown('name') : undefined}>
           <input lang={lang} value={name[lang]} aria-invalid={lang === 'de' && Boolean(shown('name'))} onBlur={() => lang === 'de' && setChecked((c) => ({ ...c, name: true }))} onChange={(e) => setName({ ...name, [lang]: e.target.value })} />
         </Field>
-        <Field label={`${t('product.description')} (${t(`common.lang.${lang}`)})`}>
-          <textarea lang={lang} rows={5} value={description[lang]} onChange={(e) => setDescription({ ...description, [lang]: e.target.value })} />
-        </Field>
+        {([['description', 'product.description', 5], ['ingredients', 'product.ingredients', 3], ['allergens', 'product.allergens', 2], ['storage_instructions', 'product.storageText', 2]] as const).map(([key, label, rows]) => (
+          <Field key={key} label={`${t(label)} (${t(`common.lang.${lang}`)})`} error={server[`${key}.${lang}`]?.[0]}>
+            <textarea lang={lang} rows={rows} value={texts[key][lang]} onChange={(e) => setTexts({ ...texts, [key]: { ...texts[key], [lang]: e.target.value } })} />
+          </Field>
+        ))}
       </fieldset>
       <fieldset>
         <legend>{t('product.sale')}</legend>
@@ -140,6 +155,13 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
           </Field>
           <Field label={t('product.stock')} error={shown('stock')}><input inputMode="numeric" {...bind('stock')} /></Field>
           <Field label={t('product.threshold')} error={shown('threshold')}><input inputMode="numeric" {...bind('threshold')} /></Field>
+          <Field label={t('product.format')} error={shown('format')}><input {...bind('format')} /></Field>
+          <Field label={t('product.content')} error={shown('content')} hint={unitPrice}><input inputMode="numeric" {...bind('content')} /></Field>
+          <Field label={t('product.unit')}>
+            <select value={unit} onChange={(e) => setUnit(e.target.value as 'g' | 'ml')}><option value="g">{t('product.unit.g')}</option><option value="ml">{t('product.unit.ml')}</option></select>
+          </Field>
+          <Field label={t('product.deposit')} error={shown('deposit')}><input inputMode="decimal" {...bind('deposit')} /></Field>
+          <Field label={t('product.alcohol')} error={shown('alcohol')}><input inputMode="decimal" {...bind('alcohol')} /></Field>
           <Field label={t('product.sku')} error={shown('sku')}><input {...bind('sku')} aria-invalid={Boolean(shown('sku'))} /></Field>
           <Field label={t('product.minAge')}>
             <select value={minAge ?? ''} onChange={(e) => setMinAge(e.target.value ? Number(e.target.value) : null)}>
@@ -161,6 +183,11 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
           <Field label={t('product.width')} error={shown('width')}><input inputMode="decimal" {...bind('width')} /></Field>
           <Field label={t('product.height')} error={shown('height')}><input inputMode="decimal" {...bind('height')} /></Field>
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>{t('product.legal')}</legend>
+        <Field label={t('product.producer')} error={shown('producer')}><input {...bind('producer')} /></Field>
+        <Field label={t('product.origin')} error={shown('origin')}><input {...bind('origin')} /></Field>
       </fieldset>
       <fieldset>
         <legend>{t('product.images')}</legend>

@@ -41,13 +41,13 @@ export function nextStep(order: Pick<OrderRow, 'status' | 'carrier'>, role: Role
 }
 
 export function NextStepButton({ order, role, onMoved, className = 'btn quiet' }: {
-  order: OrderRow; role: Role; onMoved: () => void; className?: string
+  order: OrderRow & { next_statuses?: OrderStatus[] }; role: Role; onMoved: () => void; className?: string
 }) {
   const { t, error } = useI18n()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const step = nextStep(order, role)
-  if (!step) return null
+  if (!step || (order.next_statuses && !order.next_statuses.includes(step.to))) return null
   const go = async () => {
     setBusy(true)
     try {

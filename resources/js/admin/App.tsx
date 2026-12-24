@@ -5,6 +5,7 @@ import { SessionProvider, useSession } from './session'
 import { ToastProvider } from './components/Toast'
 import { Layout } from './components/Layout'
 import { canSee, homeFor, type Area } from './permissions'
+import { PasswordPage } from './pages/PasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { SalesPage } from './pages/SalesPage'
 import { OrdersPage } from './pages/OrdersPage'
@@ -28,7 +29,8 @@ export function App() {
   return (
     <I18nProvider>
       <ToastProvider>
-        <SessionProvider login={(done) => <LoginPage onSignedIn={done} />}>
+        {/* Reached from an email, before the person can sign in. */}
+        {window.location.pathname.replace(/\/$/, '') === '/admin/passwort' ? <PasswordPage /> : <SessionProvider login={(done) => <LoginPage onSignedIn={done} />}>
           <BrowserRouter basename="/admin">
             <Routes>
               <Route element={<Layout />}>
@@ -45,7 +47,7 @@ export function App() {
               </Route>
             </Routes>
           </BrowserRouter>
-        </SessionProvider>
+        </SessionProvider>}
       </ToastProvider>
     </I18nProvider>
   )

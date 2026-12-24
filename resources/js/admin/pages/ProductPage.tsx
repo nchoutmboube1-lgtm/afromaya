@@ -14,7 +14,7 @@ const blank: Product = {
   id: 0, sku: null, name: none, description: none, ingredients: none, allergens: none, storage_instructions: none,
   format: null, content_amount: null, content_unit: null, deposit_cents: null, alcohol_percent: null, producer: null, origin: null, category_id: null,
   price_cents: null, stock: null, low_stock_threshold: 5, weight_g: null, length_mm: null, width_mm: null, height_mm: null,
-  storage: 'ambient', min_age: null, available: true, published: false, images: [],
+  storage: 'ambient', min_age: null, contains_alcohol: false, available: true, published: false, images: [],
 }
 
 export function ProductPage() {
@@ -56,6 +56,7 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
   const [category, setCategory] = useState(product.category_id)
   const [storage, setStorage] = useState<Storage>(product.storage)
   const [minAge, setMinAge] = useState(product.min_age)
+  const [alcoholic, setAlcoholic] = useState(product.contains_alcohol)
   const [available, setAvailable] = useState(product.available)
   const [published, setPublished] = useState(product.published)
   const [images, setImages] = useState(product.images)
@@ -108,7 +109,7 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
       sku: raw.sku.trim() || null, name, ...texts, category_id: category, price_cents: values.price ?? null, stock: values.stock ?? null,
       low_stock_threshold: values.threshold ?? null, weight_g: values.weight ?? null, length_mm: values.length ?? null, width_mm: values.width ?? null,
       height_mm: values.height ?? null, format: raw.format.trim() || null, content_amount: values.content || null, content_unit: values.content ? unit : null,
-      deposit_cents: values.deposit ?? null, alcohol_percent: values.alcohol ?? null, producer: raw.producer.trim() || null, origin: raw.origin.trim() || null, storage, min_age: minAge, available, published: isPublished,
+      deposit_cents: values.deposit ?? null, alcohol_percent: values.alcohol ?? null, producer: raw.producer.trim() || null, origin: raw.origin.trim() || null, storage, min_age: minAge, contains_alcohol: alcoholic, available, published: isPublished,
     }
     setBusy(true); setServer({})
     try {
@@ -173,6 +174,8 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
             </select>
           </Field>
         </div>
+        <label className="check"><input type="checkbox" checked={alcoholic} onChange={(e) => setAlcoholic(e.target.checked)} />{t('product.containsAlcohol')}</label>
+        {alcoholic && !minAge && <p className="problem">{t('product.ageNeeded')}</p>}
       </fieldset>
       <fieldset>
         <legend>{t('product.shipping')}</legend>

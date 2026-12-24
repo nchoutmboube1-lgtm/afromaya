@@ -29,8 +29,8 @@ export interface OrderRow {
   pickup_slot: 'morning' | 'evening' | null
   carrier: 'uber_direct' | 'dhl' | 'pickup'
   collection_at: string | null
-  /** Whether the courier has been ordered. Unknown when the API does not say. */
-  booked?: boolean
+  /** Whether the courier has been ordered. Null for a pickup in the shop. */
+  booked: boolean | null
   placed_at: string
 }
 
@@ -85,13 +85,15 @@ export interface Product {
   height_mm: number | null
   storage: Storage
   min_age: number | null
+  /** Without a minimum age, such a product is held back from sale. */
+  contains_alcohol: boolean
   /** Off when the shop has none left, for products whose stock is not counted. */
   available: boolean
   published: boolean
   images: ProductImage[]
 }
 export type ProductInput = Omit<Product, 'id' | 'images'>
-export type ProductIssue = 'no_price' | 'out_of_stock' | 'no_category' | 'no_weight' | 'no_translation'
+export type ProductIssue = 'no_price' | 'out_of_stock' | 'no_category' | 'no_weight' | 'no_translation' | 'no_min_age'
 export type ProductIssues = Record<ProductIssue, number>
 
 export interface Category { id: number; slug: string; name: Localized; image_url: string | null; position: number; products_count: number }

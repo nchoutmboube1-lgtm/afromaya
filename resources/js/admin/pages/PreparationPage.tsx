@@ -30,10 +30,13 @@ export function PreparationPage() {
 
   const forAll = useCallback(async (orders: OrderRow[], act: (number: string) => Promise<unknown>, message: 'deliveries.handed' | 'prep.bookedCount') => {
     setBusy(true)
-    const results = await Promise.allSettled(orders.map((o) => act(o.number)))
-    const failed = results.find((r) => r.status === 'rejected')
-    const done = results.filter((r) => r.status === 'fulfilled').length
-    if (failed) toast(`${t(message, { n: done })}. ${error(failed.reason)}`, 'problem')
+    let done = 0
+    let failure: unknown = null
+    // One at a time, so that a courier or the database never gets a burst of requests.
+    for (const order of orders) {
+      try { await act(order.number); done++ } catch (e) { failure ??= e }
+    }
+    if (failure) toast(`${t(message, { n: done })}. ${error(failure)}`, 'problem')
     else toast(t(message, { n: done }))
     setBusy(false)
     reload()

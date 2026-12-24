@@ -58,9 +58,6 @@ const toProduct = (p: Product): Product => ({
 })
 const toCategory = (c: Category): Category => ({ ...c, name: localized(c.name) })
 const toOrder = <T extends OrderRow>(o: T): T => ({ ...o, carrier: o.carrier ?? 'pickup' })
-const toDetail = (o: OrderDetail): OrderDetail => ({
-  ...toOrder(o), booked: Boolean(o.delivery?.tracking_number),
-})
 const pageOf = async <T>(p: Promise<Page<T>>, convert: (row: T) => T) => { const r = await p; return { ...r, data: r.data.map(convert) } }
 
 export type AgeFilter = '' | 'none' | '16' | '18'
@@ -87,7 +84,7 @@ export const api = {
   deliveries: () => data<DeliveriesToday>(request('GET', '/deliveries/today')),
 
   orders: (f: { status?: string; q?: string; page?: number }) => pageOf(request<Page<OrderRow>>('GET', `/orders${query(f)}`), toOrder),
-  order: (number: string) => data<OrderDetail>(request('GET', `/orders/${number}`)).then(toDetail),
+  order: (number: string) => data<OrderDetail>(request('GET', `/orders/${number}`)).then(toOrder),
   moveOrder: (number: string, to: OrderStatus) => request('POST', `/orders/${number}/transition`, { to }),
   /** Orders the courier. This costs money once real carriers are connected. */
   bookDelivery: (number: string) => request('POST', `/orders/${number}/delivery`),

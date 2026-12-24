@@ -6,10 +6,8 @@ import { useDebounced, useLoad } from '../hooks'
 import { Loaded, Pager } from '../components/Feedback'
 import type { ProductIssue } from '../types'
 
-const issues: ProductIssue[] = ['no_price', 'out_of_stock', 'no_category', 'no_weight', 'no_translation']
+const issues: ProductIssue[] = ['no_price', 'out_of_stock', 'no_category', 'no_weight', 'no_translation', 'no_min_age']
 const ages: AgeFilter[] = ['none', '16', '18']
-/** Slug of the drinks category in the imported catalogue. */
-const DRINKS = 'boissons'
 
 export function ProductsPage() {
   const { t, text, money } = useI18n()
@@ -23,8 +21,6 @@ export function ProductsPage() {
   const categories = useLoad(api.categories, [])
   const counts = useLoad(api.productIssues, [])
   const list = useLoad(() => api.products({ q: search, category_id: category, issue, min_age: age, page }), [search, category, issue, age, page])
-  const drinks = categories.data?.find((c) => c.slug === DRINKS)?.id
-  const unchecked = useLoad(async () => (drinks ? (await api.products({ category_id: String(drinks), min_age: 'none' })).meta.total : 0), [drinks])
   const set = (key: string, value: string) => {
     const p = new URLSearchParams(params)
     if (key !== 'page') p.delete('page')
@@ -61,8 +57,8 @@ export function ProductsPage() {
           </select>
         </label>
       </div>
-      {Boolean(unchecked.data) && !(category === String(drinks) && age === 'none') && (
-        <p><Link to={`/products?category=${drinks}&age=none`}>{t('products.checkDrinks', { n: unchecked.data ?? 0 })}</Link></p>
+      {Boolean(counts.data?.no_min_age) && issue !== 'no_min_age' && (
+        <p><Link to={`/products?issue=no_min_age`}>{t('products.checkDrinks', { n: counts.data?.no_min_age ?? 0 })}</Link></p>
       )}
       <Loaded from={list} lines={8}>
         {({ data, meta }) => data.length === 0 ? (

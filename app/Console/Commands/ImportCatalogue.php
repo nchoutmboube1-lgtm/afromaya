@@ -26,7 +26,7 @@ class ImportCatalogue extends Command
 
     /**
      * Drinks of the old site with alcohol, by source id, and the percentage where its text gives one. The palm drink
-     * (2224) does not say whether it contains any, so it is held back too.
+     * (2224) does not say whether it contains any, so it counts as alcohol too.
      */
     private const array ALCOHOL_PERCENT = [
         2416 => null, 2411 => null, 2242 => null, 2239 => null, 2236 => null, 2233 => null, 2230 => 5.2, 2227 => 7.5,

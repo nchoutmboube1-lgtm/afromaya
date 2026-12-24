@@ -33,15 +33,16 @@ class ShopTest extends TestCase
         $this->getJson('/api/v1/categories')->assertJsonPath('data.0.products_count', 1);
     }
 
-    public function test_alcohol_is_held_back_until_its_minimum_age_is_set(): void
+    public function test_alcohol_asks_for_18_years_unless_staff_set_16(): void
     {
-        $beer = Product::factory()->create(['contains_alcohol' => true]);
+        $drink = Product::factory()->create(['contains_alcohol' => true]);
+        $this->getJson('/api/v1/products')->assertJsonCount(1, 'data')->assertJsonPath('data.0.min_age', 18);
 
-        $this->getJson('/api/v1/products')->assertJsonCount(0, 'data');
-        $this->getJson("/api/v1/products/{$beer->slug}")->assertNotFound();
+        $drink->update(['min_age' => 16]);
+        $this->getJson('/api/v1/products')->assertJsonPath('data.0.min_age', 16);
 
-        $beer->update(['min_age' => 16]);
-        $this->getJson('/api/v1/products')->assertJsonCount(1, 'data')->assertJsonPath('data.0.min_age', 16);
+        $drink->update(['min_age' => null]);
+        $this->getJson('/api/v1/products')->assertJsonPath('data.0.min_age', 18);
     }
 
     public function test_texts_follow_the_language_and_fall_back_to_the_original(): void
@@ -135,7 +136,7 @@ class ShopTest extends TestCase
 
         $beer = Product::firstWhere('source_id', 2411);
         $this->assertSame(['fr' => 'Bière', 'de' => 'Kadji Beer – Einzelflasche', 'en' => 'Kadji Beer – Single bottle'], $beer->name);
-        $this->assertSame([true, 'Bière camerounaise'], [$beer->contains_alcohol, $beer->translate('description', 'fr')]);
+        $this->assertSame([true, 18, 'Bière camerounaise'], [$beer->contains_alcohol, $beer->min_age, $beer->translate('description', 'fr')]);
 
         $juice->update(['price_cents' => 999]);
         $this->artisan('catalogue:import', ['folder' => $folder])->assertSuccessful();

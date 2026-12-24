@@ -27,6 +27,9 @@ class Product extends Model
 
     public const int MAX_PER_ORDER = 99;
 
+    /** Asked for alcoholic drinks unless staff set 16. */
+    public const int DEFAULT_ALCOHOL_AGE = 18;
+
     /** @var array<string, mixed> */
     protected $attributes = ['storage' => 'ambient', 'available' => true, 'published' => true];
 
@@ -52,6 +55,10 @@ class Product extends Model
     protected static function booted(): void
     {
         static::saving(function (self $product): void {
+            if ($product->contains_alcohol) {
+                $product->min_age ??= self::DEFAULT_ALCOHOL_AGE;
+            }
+
             $product->search_text = self::normalise(implode(' ', [...array_values($product->name), $product->sku, $product->format]));
         });
     }

@@ -25,6 +25,18 @@ Boutique en ligne et tableau de bord : Laravel (API), React (écrans). L'applica
 
 Rien n'est mis en ligne. Les données sont dans `database/database.sqlite`, et les e-mails sont écrits dans `storage/logs/laravel.log`.
 
+### En cas de problème
+
+- **Un autre site s'affiche sur le port 8000** : un autre projet l'utilise déjà, et le serveur peut démarrer sans le signaler. Choisir un autre port dans `.env`, puis relancer et ouvrir <http://localhost:8090> :
+
+  ```
+  APP_URL=http://localhost:8090
+  SERVER_PORT=8090
+  ```
+
+- **Les pages sont lentes** : OPcache est sans doute désactivé. `php --ini` indique le fichier `php.ini` à modifier. Y mettre `zend_extension=opcache` et `opcache.enable=1`, puis relancer.
+- **Page blanche après un arrêt brutal de `composer run dev`** : supprimer le fichier `public/hot`, puis relancer.
+
 ## Paiement et livraison
 
 Par défaut, tout est simulé : une page de test remplace le paiement et aucun coursier n'est appelé. Les réglages sont dans le fichier `.env`, qui ne va jamais sur GitHub.

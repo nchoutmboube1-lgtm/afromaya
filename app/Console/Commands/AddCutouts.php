@@ -10,12 +10,15 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
-#[Signature('catalogue:cutouts {folder : Dossier contenant une photo détourée <slug>.webp par produit}')]
+#[Signature('catalogue:cutouts
+    {folder : Dossier contenant une photo détourée <slug>.webp par produit}
+    {--replace : Remplace aussi les photos détourées déjà en place}
+    {--remove=* : Slug d’un produit qui doit retrouver sa photo d’origine}')]
 #[Description('Met une photo détourée en première place des produits, et garde leurs photos d’origine derrière')]
 class AddCutouts extends Command
 {
     /**
-     * Can be run again: a product whose first photo is already cut out is left alone.
+     * Can be run again: a product whose first photo is already cut out is left alone, unless --replace is given.
      */
     public function handle(ImageStore $images): int
     {
@@ -27,21 +30,47 @@ class AddCutouts extends Command
             return self::FAILURE;
         }
 
-        $added = 0;
+        [$added, $replaced, $removed] = [0, 0, 0];
 
         foreach (File::glob("{$folder}/*.webp") as $file) {
             $product = Product::with('images')->firstWhere('slug', basename($file, '.webp'));
+            $first = $product?->images->first();
+            $isCutOut = $this->isCutOut($first?->path);
 
-            if (! $product || $this->isCutOut($product->images->first()?->path)) {
+            if (! $product || ($isCutOut && ! $this->option('replace'))) {
+                continue;
+            }
+
+            $path = $images->store($file, 'products');
+
+            if ($isCutOut) {
+                $previous = $first->path;
+                $first->update(['path' => $path]);
+                $images->delete($previous);
+                $replaced++;
+
                 continue;
             }
 
             $product->images()->increment('position');
-            $product->images()->create(['path' => $images->store($file, 'products'), 'position' => 0]);
+            $product->images()->create(['path' => $path, 'position' => 0]);
             $added++;
         }
 
-        $this->info("{$added} photos détourées ajoutées.");
+        foreach ($this->option('remove') as $slug) {
+            $product = Product::with('images')->firstWhere('slug', $slug);
+            $first = $product?->images->first();
+
+            if (! $first || $product->images->count() < 2 || ! $this->isCutOut($first->path)) {
+                continue;
+            }
+
+            $first->delete();
+            $images->delete($first->path);
+            $removed++;
+        }
+
+        $this->info("{$added} photos détourées ajoutées, {$replaced} remplacées, {$removed} retirées.");
 
         return self::SUCCESS;
     }

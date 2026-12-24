@@ -38,6 +38,7 @@ class AdminOrderResource extends JsonResource
             'pickup_slot' => $this->slot,
             'collection_at' => $this->collection_at,
             'carrier' => $this->carrier,
+            'booked' => $this->isPickup() ? null : $this->delivery?->external_id !== null,
             'placed_at' => $this->created_at,
             $this->mergeWhen($seesAmounts, fn (): array => [
                 'subtotal_cents' => $this->subtotal_cents,

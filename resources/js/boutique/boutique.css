@@ -1,0 +1,1983 @@
+:root {
+    --brown: #3c2918;
+    --gold: #c1964d;
+    --sand: #d5be92;
+    --sand-light: #eaddc3;
+    --olive: #5b5c2e;
+    --cream: #fffaf0;
+    --spring: cubic-bezier(0.2, 1.4, 0.4, 1);
+    /* Le zigzag du logo. */
+    --zigzag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24'%3E%3Cpath d='M0 4L20 20L40 4' fill='none' stroke='%23c1964d' stroke-width='6'/%3E%3C/svg%3E");
+    --alert: #8f2413;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+}
+
+.shop,
+.shop * {
+    box-sizing: border-box;
+}
+
+.shop {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+    background: var(--cream);
+    color: var(--brown);
+    font: 16px/1.45 'Archivo Variable', 'Arial Narrow', sans-serif;
+}
+
+.shop > main {
+    flex: 1;
+    outline: none;
+}
+
+:where(.shop) :is(h1, h2, h3, p, ul, ol, dl, dd, fieldset) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+:where(.shop) :is(ul, ol) {
+    list-style: none;
+}
+
+:where(.shop) :is(h1, h2, h3) {
+    font-weight: 900;
+    font-stretch: 68%;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+}
+
+:where(.shop) h1 {
+    font-size: 56px;
+}
+
+:where(.shop) h2 {
+    font-size: 26px;
+}
+
+:where(.shop) img {
+    display: block;
+}
+
+:where(.shop) a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+:where(.shop) :is(button, input, textarea) {
+    font: inherit;
+    color: inherit;
+}
+
+:where(.shop) button {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.shop :focus-visible {
+    outline: 3px solid var(--focus, var(--brown));
+    outline-offset: 3px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.shop .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -80px;
+    z-index: 5;
+    padding: 12px 16px;
+    background: #fff;
+}
+
+.shop .skip-link:focus {
+    top: 12px;
+}
+
+.wrap {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: 24px;
+}
+
+
+/* Une couleur du logo et tout ce qui doit rester lisible dessus. */
+
+.tone-brown {
+    --focus: var(--gold);
+    background: var(--brown);
+    color: var(--cream);
+}
+
+.tone-olive {
+    --focus: var(--sand);
+    background: var(--olive);
+    color: var(--cream);
+}
+
+.tone-gold {
+    background: var(--gold);
+    color: var(--brown);
+}
+
+.tone-sand {
+    background: var(--sand-light);
+    color: var(--brown);
+}
+
+.zigzag {
+    height: 48px;
+    background: var(--brown) var(--zigzag) center / 40px 24px;
+}
+
+/* Photo détourée ou photo entière : la boîte suit l'image, les coins arrondis vont aux deux. */
+
+.photo {
+    position: relative;
+    display: block;
+}
+
+.photo img {
+    position: absolute;
+    inset: 0;
+    max-width: 100%;
+    max-height: 100%;
+    margin: auto;
+    border-radius: 12px;
+    filter: drop-shadow(0 10px 10px #2a1a0c55);
+}
+
+.flying {
+    position: fixed;
+    z-index: 50;
+    max-width: none;
+    pointer-events: none;
+}
+
+.section-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(48px, 7vw, 90px) 0 28px;
+}
+
+:is(h2.section-title, .section-title h2, .meal h2) {
+    font-size: clamp(44px, 7vw, 100px);
+}
+
+.plain-page {
+    padding-top: 32px;
+}
+
+/* Boutons */
+
+.shop :is(.button, .button-outline) {
+    min-height: 48px;
+    padding: 0 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--brown);
+    color: var(--cream);
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        transform 0.25s var(--spring),
+        background 0.2s;
+}
+
+.shop .button:hover {
+    transform: scale(1.04) rotate(-1deg);
+}
+
+.shop :is(.tone-brown, .tone-olive) .button {
+    background: var(--gold);
+    color: var(--brown);
+}
+
+.shop .button:active {
+    transform: scale(0.97);
+}
+
+.shop .button:disabled {
+    background: #7d6f60;
+    cursor: default;
+    transform: none;
+}
+
+.shop .button-outline {
+    border: 2px solid var(--brown);
+    background: none;
+    color: var(--brown);
+}
+
+.shop :is(.tone-brown, .tone-olive) .button-outline {
+    border-color: currentColor;
+    color: inherit;
+}
+
+.shop .wide {
+    width: 100%;
+}
+
+.stepper {
+    --focus: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 10px;
+    background: var(--brown);
+    color: var(--cream);
+}
+
+:is(.tone-brown, .tone-olive) .stepper {
+    --focus: var(--brown);
+    background: var(--gold);
+    color: var(--brown);
+}
+
+.receipt .stepper {
+    --focus: var(--brown);
+    background: none;
+    color: inherit;
+    box-shadow: inset 0 0 0 2px var(--brown);
+}
+
+.shop .stepper :focus-visible {
+    outline-offset: -4px;
+}
+
+.stepper button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+}
+
+.stepper button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.stepper b {
+    min-width: 22px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 16px 0;
+}
+
+.notice {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding: 40px 0;
+}
+
+.page-loading {
+    min-height: 60vh;
+}
+
+.shop .pill {
+    min-height: 46px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--brown);
+    font-weight: 800;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: 0 0 0 2px var(--brown);
+}
+
+.shop .pill:hover {
+    background: var(--sand);
+}
+
+.shop .pill[aria-current] {
+    background: var(--brown);
+    color: var(--cream);
+}
+
+/* En-tête : il flotte au-dessus des scènes, qui remontent de sa hauteur. */
+
+.site-header {
+    --focus: var(--gold);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    height: 72px;
+    padding: 0 clamp(12px, 3vw, 40px);
+    pointer-events: none;
+}
+
+.site-header > * > *,
+.brand {
+    pointer-events: auto;
+}
+
+:is(.header-start, .header-end) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-end {
+    justify-content: flex-end;
+}
+
+:is(.hero, .banner, .product) {
+    margin-top: -72px;
+}
+
+.shop .brand {
+    min-height: 56px;
+    padding: 4px 20px 4px 5px;
+    border-radius: 28px;
+    font-size: 21px;
+    font-weight: 900;
+    font-stretch: 75%;
+}
+
+.shop .cart-button {
+    background: var(--gold);
+    font-variant-numeric: tabular-nums;
+}
+
+.cart-button span {
+    min-width: 1ch;
+    animation: bump 0.4s;
+}
+
+@keyframes bump {
+    40% {
+        transform: scale(1.6) rotate(-8deg);
+    }
+}
+
+.search {
+    flex: 0 1 280px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--brown);
+    box-shadow: 0 0 0 2px var(--brown);
+}
+
+.search:focus-within {
+    outline: 3px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    border: 0;
+    outline: none;
+    background: none;
+}
+
+.search input::placeholder {
+    color: #6d5d4c;
+}
+
+.languages {
+    display: flex;
+    padding: 0 4px;
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--brown);
+    box-shadow: 0 0 0 2px var(--brown);
+}
+
+.languages button {
+    min-width: 42px;
+    height: 46px;
+    font-weight: 700;
+}
+
+.languages button[aria-pressed='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 4px;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 6px;
+}
+
+/* Panneaux */
+
+.drawer {
+    max-width: none;
+    max-height: none;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: auto;
+}
+
+.drawer::backdrop {
+    background: #2a1a0cb0;
+}
+
+.drawer-left {
+    --focus: var(--gold);
+    width: min(720px, 100vw);
+    background: var(--olive);
+    color: var(--cream);
+}
+
+.drawer-right {
+    width: min(460px, 100vw);
+    margin-left: auto;
+    background: var(--gold);
+    color: var(--brown);
+}
+
+.drawer-left[open] {
+    animation: from-left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.drawer-right[open] {
+    animation: from-right 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes from-left {
+    from {
+        transform: translateX(-100%);
+    }
+}
+
+@keyframes from-right {
+    from {
+        transform: translateX(100%);
+    }
+}
+
+.drawer-content {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    padding: 16px 20px 32px;
+}
+
+.drawer-content > :is(section, nav, .search) {
+    width: 100%;
+}
+
+.drawer-left .search {
+    max-width: 420px;
+}
+
+.menu-aisles {
+    margin: 0 -20px;
+}
+
+.menu-aisles a {
+    display: block;
+    padding: 4px 20px;
+    font-size: clamp(34px, 6.2vh, 60px);
+    font-weight: 900;
+    font-stretch: 66%;
+    line-height: 1.05;
+    text-decoration: none;
+    transition: padding 0.3s var(--spring);
+}
+
+.menu-aisles a:is(:hover, :focus-visible) {
+    padding-left: 48px;
+    background: var(--gold);
+    color: var(--brown);
+}
+
+.menu-aisles small {
+    font-size: 18px;
+    font-weight: 600;
+    font-stretch: 100%;
+}
+
+:is(.menu-track, .drawer-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+}
+
+/* Vitrine */
+
+.hero {
+    --x: 0;
+    --y: 0;
+    position: relative;
+    height: 100svh;
+    min-height: 600px;
+    max-height: 960px;
+    overflow: hidden;
+    isolation: isolate;
+    touch-action: pan-y;
+}
+
+.hero-scene {
+    position: absolute;
+    inset: 0;
+}
+
+.hero-ground {
+    position: absolute;
+    inset: 0;
+    animation: open 0.75s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+@keyframes open {
+    from {
+        clip-path: circle(0 at 50% 60%);
+    }
+    to {
+        clip-path: circle(80% at 50% 60%);
+    }
+}
+
+.hero-word {
+    position: absolute;
+    inset: 90px 0 auto;
+    font-size: min(24vw, 46svh);
+    font-weight: 900;
+    font-stretch: 68%;
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+    text-align: center;
+    white-space: nowrap;
+    translate: calc(var(--x) * -40px) calc(var(--y) * -14px);
+}
+
+.hero-word span {
+    display: inline-block;
+    animation: letter 0.55s var(--spring) backwards;
+    animation-delay: calc(var(--i) * 35ms);
+}
+
+@keyframes letter {
+    from {
+        transform: translateY(60%) rotate(8deg);
+        opacity: 0;
+    }
+}
+
+.hero-star {
+    --width: min(46vw, 56svh);
+    position: absolute;
+    top: 20%;
+    left: calc(50% - var(--width) / 2);
+    z-index: 1;
+    width: var(--width);
+    height: calc(100% - 20% - 124px);
+    translate: calc(var(--x) * 26px) calc(var(--y) * 18px);
+}
+
+.hero-star .photo {
+    height: 100%;
+    animation: arrive 0.6s var(--spring) backwards;
+}
+
+@keyframes arrive {
+    from {
+        transform: translateY(60%) rotate(20deg) scale(0.6);
+        opacity: 0;
+    }
+}
+
+/* Quelques poses fixes, comme un film image par image. */
+@keyframes wiggle {
+    0% {
+        transform: rotate(-4deg);
+    }
+    20% {
+        transform: rotate(3deg) scale(1.03);
+    }
+    40% {
+        transform: rotate(-2deg) translateY(-3%);
+    }
+    60% {
+        transform: rotate(5deg);
+    }
+    80% {
+        transform: scale(1.04);
+    }
+}
+
+:is(.hero-star, .tile):hover .photo img {
+    animation: wiggle 1s step-end infinite;
+}
+
+.hero-side {
+    --depth: calc(60px + var(--i) * 22px);
+    position: absolute;
+    width: clamp(80px, 12vw, 170px);
+    height: clamp(90px, 21svh, 190px);
+    translate: calc(var(--x) * var(--depth)) calc(var(--y) * var(--depth) * 0.7);
+}
+
+.hero-side .photo {
+    height: 100%;
+    transform: rotate(var(--angle));
+    transition: scale 0.25s var(--spring);
+    animation: scatter 0.7s var(--spring) backwards;
+    animation-delay: calc(0.15s + var(--i) * 50ms);
+}
+
+.hero-side:hover .photo {
+    scale: 1.15;
+}
+
+@keyframes scatter {
+    from {
+        transform: translate(var(--from-x), var(--from-y)) scale(0.1);
+        opacity: 0;
+    }
+}
+
+.hero-info {
+    position: absolute;
+    bottom: 124px;
+    left: clamp(16px, 3vw, 40px);
+    z-index: 2;
+    max-width: min(330px, 25vw);
+}
+
+.hero-info h1 {
+    font-size: clamp(28px, 2.8vw, 42px);
+}
+
+.hero-info p {
+    margin: 8px 0 14px;
+    font-size: 14px;
+}
+
+.hero-info p b {
+    display: block;
+    font-size: 30px;
+    font-weight: 900;
+    font-stretch: 80%;
+    line-height: 1.1;
+}
+
+.arrows {
+    position: absolute;
+    right: clamp(16px, 3vw, 40px);
+    bottom: 124px;
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+}
+
+:is(.arrows, .reel) button {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--cream);
+    color: var(--brown);
+    box-shadow: 0 0 0 2px var(--brown);
+    transition: transform 0.2s var(--spring);
+}
+
+:is(.arrows, .reel) button:hover {
+    transform: scale(1.12);
+}
+
+.hero-rail {
+    --focus: var(--brown);
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    display: flex;
+    gap: 4px;
+    height: 98px;
+    padding: 8px 12px;
+    overflow-x: auto;
+    border-top: 2px solid var(--brown);
+    background: var(--cream);
+}
+
+.hero-rail button {
+    flex: 0 0 82px;
+    padding: 6px;
+    border-radius: 10px;
+}
+
+.hero-rail button:first-child {
+    margin-left: auto;
+}
+
+.hero-rail button:last-child {
+    margin-right: auto;
+}
+
+.hero-rail button:hover {
+    background: var(--sand-light);
+}
+
+.hero-rail button[aria-pressed='true'] {
+    background: var(--sand);
+}
+
+.hero-rail .photo {
+    height: 100%;
+}
+
+.hero-rail .photo img {
+    filter: none;
+}
+
+/* Rayons */
+
+.aisle-wall {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-rows: clamp(200px, 24vw, 310px);
+    gap: 12px;
+}
+
+.aisle {
+    position: relative;
+    grid-column: span 2;
+    overflow: hidden;
+    border-radius: 16px;
+    text-decoration: none;
+}
+
+/* Rangées de deux et de trois à tour de rôle ; la dernière se remplit toujours. */
+.aisle:nth-child(5n + 1),
+.aisle:nth-child(5n + 2),
+.aisle:last-child:nth-child(5n + 4),
+.aisle:nth-last-child(2):nth-child(5n + 3) {
+    grid-column: span 3;
+}
+
+.aisle:last-child:nth-child(5n + 1),
+.aisle:last-child:nth-child(5n + 3) {
+    grid-column: 1 / -1;
+}
+
+.aisle h3 {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    z-index: 1;
+    font-size: clamp(27px, 3.6vw, 54px);
+    hyphens: auto;
+    hyphenate-limit-chars: 13 5 5;
+}
+
+.aisle-front {
+    position: absolute;
+    inset: auto 3% -10%;
+    height: 64%;
+    display: flex;
+    justify-content: center;
+}
+
+.aisle-front .photo {
+    flex: 0 1 36%;
+    max-width: 230px;
+    margin-inline: -2%;
+    transition: transform 0.45s var(--spring);
+}
+
+.aisle-front .photo img {
+    margin-bottom: 0;
+}
+
+.aisle-front .photo:first-child:not(:last-child) {
+    transform: rotate(-9deg) translateY(14%);
+}
+
+.aisle-front .photo:nth-child(3) {
+    transform: rotate(9deg) translateY(14%);
+}
+
+.aisle-front .photo:nth-child(2) {
+    z-index: 1;
+}
+
+.aisle:hover .photo:first-child:not(:last-child) {
+    transform: rotate(-16deg) translate(-12%, -6%);
+}
+
+.aisle:hover .photo:nth-child(3) {
+    transform: rotate(16deg) translate(12%, -6%);
+}
+
+.aisle:hover .photo:is(:nth-child(2), :only-child) {
+    transform: translateY(-14%) scale(1.06);
+}
+
+.banner {
+    position: relative;
+    min-height: clamp(340px, 38vw, 540px);
+    padding-top: 118px;
+    overflow: hidden;
+    transition: background 0.4s;
+}
+
+.banner h1 {
+    font-size: min(230px, 32svh, calc(168vw / var(--letters)));
+    line-height: 0.86;
+}
+
+.banner-front {
+    position: absolute;
+    right: 2%;
+    bottom: -5%;
+    height: 58%;
+    display: flex;
+}
+
+.banner-front > span {
+    width: clamp(90px, 14vw, 210px);
+    margin-left: -1.5vw;
+    animation: arrive 0.6s var(--spring) backwards;
+    animation-delay: calc(var(--i) * 70ms);
+}
+
+.banner-front .photo {
+    height: 100%;
+}
+
+.banner-front .photo img {
+    margin-bottom: 0;
+}
+
+.shelf-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
+}
+
+.aisles {
+    display: flex;
+    gap: 10px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.shelf-bar select {
+    flex: none;
+}
+
+.shelf {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.shelf[aria-busy='true'] .tile:not(.tile-loading) {
+    opacity: 0.6;
+}
+
+.shelf:last-child,
+.shelf + .more {
+    margin-bottom: 72px;
+}
+
+.shop .more {
+    margin-top: 32px;
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 16px;
+}
+
+.tile-loading {
+    min-height: 380px;
+    background: var(--sand-light);
+}
+
+.tile-link {
+    flex: 1;
+    padding: 18px 18px 0;
+    border-radius: 16px;
+    text-decoration: none;
+}
+
+.tile :focus-visible {
+    outline-offset: -4px;
+}
+
+.tile .photo {
+    height: clamp(150px, 17vw, 250px);
+    margin-bottom: 16px;
+}
+
+.tile h3 {
+    font-size: 18px;
+    font-weight: 800;
+    font-stretch: 100%;
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+
+.tile > p {
+    padding: 4px 18px 0;
+    font-size: 14px;
+}
+
+.tile.is-out img {
+    opacity: 0.45;
+}
+
+.tile-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 12px 12px 18px;
+}
+
+.tile-action .price b {
+    display: block;
+    font-size: 24px;
+    font-weight: 900;
+    font-stretch: 80%;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.tile-action .price small {
+    font-size: 13px;
+}
+
+.shop .tile-action .button {
+    min-height: 44px;
+    padding: 0 16px;
+}
+
+.unavailable {
+    padding: 10px 0;
+    font-weight: 600;
+}
+
+/* Plat à composer */
+
+.meal {
+    margin-top: clamp(48px, 7vw, 90px);
+    padding: clamp(48px, 7vw, 90px) 0;
+}
+
+.meal > .wrap > p {
+    max-width: 56ch;
+    margin: 14px 0 26px;
+}
+
+.reels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.reel {
+    padding: 18px;
+    overflow: hidden;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.reel h3 {
+    font-size: 30px;
+}
+
+.reel-window {
+    position: relative;
+    margin: 14px 0;
+}
+
+.reel .photo {
+    height: clamp(180px, 23vw, 320px);
+    margin: 0 44px;
+    animation: drop 0.5s var(--spring);
+}
+
+@keyframes drop {
+    from {
+        transform: translateY(-110%) rotate(-14deg);
+    }
+}
+
+.reel button {
+    position: absolute;
+    top: calc(50% - 23px);
+    width: 46px;
+    height: 46px;
+}
+
+.reel .photo ~ button:last-child {
+    right: 0;
+}
+
+.reel p {
+    min-height: 2.9em;
+    font-weight: 700;
+}
+
+.meal-total {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    margin-top: 22px;
+}
+
+.meal-total b {
+    font-size: 40px;
+    font-weight: 900;
+    font-stretch: 75%;
+}
+
+.services {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.services > div {
+    padding: clamp(28px, 4vw, 60px) clamp(18px, 3vw, 40px);
+}
+
+.services h2 {
+    margin-bottom: 14px;
+    font-size: clamp(32px, 3.6vw, 54px);
+}
+
+.services p {
+    max-width: 38ch;
+}
+
+.services a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+}
+
+/* Ticket de caisse */
+
+.ticket-column {
+    position: sticky;
+    top: 88px;
+}
+
+.receipt {
+    padding: 22px 20px 40px;
+    background: #fff;
+    color: var(--brown);
+    font-family: 'Courier Prime', 'Courier New', monospace;
+    /* Bas du papier déchiré en zigzag. */
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
+    animation: feed 0.8s steps(14);
+}
+
+@keyframes feed {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+.receipt-shop {
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.receipt-subtitle {
+    font-size: 14px;
+    text-align: center;
+}
+
+.receipt hr {
+    margin: 12px 0;
+    border: 0;
+    border-top: 2px dashed var(--brown);
+}
+
+.receipt-lines .photo {
+    grid-row: span 2;
+    width: 60px;
+    height: 74px;
+}
+
+.receipt-lines .photo img {
+    border-radius: 4px;
+    filter: none;
+}
+
+.receipt-lines li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 2px 12px;
+    padding: 10px 0;
+    animation: print 0.45s steps(6) backwards;
+}
+
+@keyframes print {
+    from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(-12px);
+    }
+    to {
+        clip-path: inset(0);
+    }
+}
+
+.receipt-lines .stepper {
+    grid-column: 2 / -1;
+    justify-self: start;
+}
+
+.shop .receipt-problem {
+    grid-column: 1 / -1;
+    margin-bottom: 8px;
+    color: var(--alert);
+    font-weight: 700;
+}
+
+.shop .receipt-notice {
+    margin: 8px 0;
+    font-weight: 700;
+}
+
+.totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 5px 0;
+    font-size: 15px;
+}
+
+.totals dd {
+    white-space: nowrap;
+}
+
+.shop .totals .grand-total {
+    padding-top: 12px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.grand-total dd {
+    animation: print 0.4s steps(5);
+}
+
+.receipt .button {
+    margin-top: 16px;
+    font-family: 'Archivo Variable', 'Arial Narrow', sans-serif;
+}
+
+.receipt .notice {
+    padding: 8px 0;
+    gap: 0;
+}
+
+.receipt .legal {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.cart-page {
+    max-width: 520px;
+    padding-bottom: 64px;
+}
+
+.cart-page > .button {
+    margin-top: 24px;
+}
+
+/* Fiche produit */
+
+.product {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 4vw;
+    min-height: min(100svh, 960px);
+    padding: 96px clamp(16px, 4vw, 60px) 48px;
+    overflow: hidden;
+}
+
+.product-stage {
+    display: grid;
+    gap: 16px;
+}
+
+.product-stage > .photo {
+    height: min(66svh, 640px);
+    animation: arrive 0.6s var(--spring);
+}
+
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.gallery button {
+    width: 68px;
+    height: 68px;
+    padding: 5px;
+    border-radius: 10px;
+    background: var(--cream);
+}
+
+.gallery button[aria-pressed='true'] {
+    box-shadow:
+        0 0 0 3px var(--brown),
+        0 0 0 6px var(--gold);
+}
+
+.gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.shop .product .back {
+    margin: 0 0 12px;
+}
+
+.product h1 {
+    font-size: clamp(40px, 5.2vw, 84px);
+}
+
+.product-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    margin: 22px 0;
+}
+
+.product-price strong {
+    font-size: 56px;
+    font-weight: 900;
+    font-stretch: 72%;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.product-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+}
+
+.shop .product-note {
+    max-width: 40em;
+    margin-top: 16px;
+}
+
+.shop .lead {
+    max-width: 34em;
+    margin: 14px 0 24px;
+    font-size: 19px;
+}
+
+.product-texts {
+    display: grid;
+    gap: 48px;
+}
+
+.product-texts:not(:empty) {
+    padding-top: 56px;
+}
+
+.product-description {
+    max-width: 42em;
+    font-size: 18px;
+    white-space: pre-line;
+}
+
+/* Caisse */
+
+/* Le ticket blanc ressort sur le sable. */
+.shop:has(.checkout, .cart-page, .tracking, .find-order, .withdrawal) {
+    background: var(--sand);
+}
+
+.checkout h1 {
+    margin-bottom: 28px;
+}
+
+.checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 48px;
+    align-items: start;
+    padding-bottom: 80px;
+}
+
+.shop legend {
+    margin-bottom: 12px;
+    padding: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.delivery {
+    display: grid;
+    gap: 10px;
+}
+
+.shop .delivery,
+.shop .contact {
+    margin-bottom: 36px;
+}
+
+.delivery-option {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: var(--sand-light);
+    cursor: pointer;
+    transition:
+        background 0.25s,
+        box-shadow 0.25s;
+}
+
+.delivery-option:has(:checked) {
+    background: #fff;
+    box-shadow: inset 0 0 0 3px var(--brown);
+}
+
+
+.delivery-option.is-unavailable {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--brown);
+    cursor: default;
+}
+
+.delivery-option small {
+    display: block;
+    font-size: 15px;
+}
+
+.delivery-option b {
+    display: block;
+}
+
+.shop :is(.delivery-option, .age) input {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: var(--brown);
+}
+
+.contact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.field {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+}
+
+.field.half {
+    grid-column: auto;
+}
+
+.shop .field :is(input, textarea) {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--brown);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.shop .field textarea {
+    height: auto;
+    padding: 12px 14px;
+}
+
+.shop .field input[aria-invalid='true'] {
+    border: 3px solid var(--alert);
+}
+
+.field-error {
+    color: var(--alert);
+    font-weight: 700;
+}
+
+.age {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    background: #fff;
+    cursor: pointer;
+}
+
+/* Suivi et rétractation */
+
+.shop .withdrawal > :is(p, dl, .product-actions) {
+    margin-top: 20px;
+}
+
+:is(.withdrawal, .facts) dl {
+    background: #fff;
+}
+
+:is(.withdrawal, .facts) dl > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 220px) 1fr;
+    gap: 16px;
+    padding: 12px 16px;
+    border-bottom: 1.5px solid var(--sand);
+}
+
+:is(.withdrawal, .facts) dt {
+    font-weight: 700;
+}
+
+.shop :is(.withdrawal, .facts) dd {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.facts {
+    max-width: 860px;
+}
+
+.facts h2 {
+    margin-bottom: 16px;
+}
+
+:is(.find-order, .withdrawal) {
+    max-width: 560px;
+    padding-top: 40px;
+    padding-bottom: 80px;
+}
+
+:is(.find-order, .withdrawal) form {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+:is(.find-order, .withdrawal) .field {
+    width: 100%;
+}
+
+.tracking {
+    display: grid;
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 72px;
+    align-items: start;
+    padding-top: 40px;
+    padding-bottom: 80px;
+}
+
+.shop .tracking h1 {
+    font-size: clamp(44px, 6.4vw, 96px);
+}
+
+.tracking .receipt {
+    min-height: 480px;
+}
+
+.tracking .receipt-lines li {
+    padding: 11px 0;
+    font-size: 17px;
+}
+
+.shop .stamp {
+    width: max-content;
+    max-width: 100%;
+    margin: 26px auto 0;
+    padding: 10px 22px;
+    border: 5px double var(--olive);
+    color: var(--olive);
+    font-family: 'Archivo Variable', 'Arial Narrow', sans-serif;
+    font-size: 34px;
+    font-weight: 850;
+    font-stretch: 80%;
+    line-height: 1.2;
+    transform: rotate(-9deg);
+    animation: stamp 0.45s cubic-bezier(0.3, 1.4, 0.5, 1) 1.9s backwards;
+}
+
+@keyframes stamp {
+    from {
+        transform: rotate(10deg) scale(2.4);
+        opacity: 0;
+    }
+}
+
+.shop .printing {
+    margin-top: 16px;
+    animation: blink 1s steps(2) 4;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0.2;
+    }
+}
+
+.road {
+    position: relative;
+    height: 64px;
+    margin: 32px 0 24px;
+    border-bottom: 4px solid var(--brown);
+}
+
+.road i {
+    position: absolute;
+    bottom: -10px;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border: 3px solid var(--brown);
+    border-radius: 50%;
+    background: var(--sand);
+}
+
+.road i.is-done {
+    background: var(--brown);
+}
+
+.road span {
+    position: absolute;
+    bottom: 0;
+    width: 60px;
+    margin-left: -30px;
+    transition: left 1.2s cubic-bezier(0.5, 0, 0.3, 1);
+}
+
+.road svg {
+    display: block;
+    stroke: var(--brown);
+}
+
+.van-body {
+    fill: #fff;
+}
+
+.van-cab {
+    fill: var(--gold);
+}
+
+.van-mark {
+    stroke: var(--olive);
+}
+
+.van-wheel {
+    fill: var(--brown);
+}
+
+.shop .feedback {
+    display: grid;
+    justify-items: start;
+    gap: 16px;
+    margin-top: 40px;
+    padding: 28px;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.feedback .field {
+    width: 100%;
+}
+
+.stars {
+    display: flex;
+    gap: 4px;
+}
+
+.stars button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    transition: transform 0.2s;
+}
+
+.stars svg {
+    fill: none;
+    overflow: visible;
+}
+
+.stars .is-on {
+    transform: scale(1.12);
+}
+
+.stars .is-on svg {
+    fill: var(--gold);
+}
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.shop .choices button {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1.5px solid var(--brown);
+    border-radius: 10px;
+}
+
+.shop .choices button[aria-pressed='true'] {
+    background: var(--brown);
+    color: #fff;
+}
+
+.text-page {
+    display: grid;
+    justify-items: start;
+    gap: 24px;
+    padding-top: 40px;
+    padding-bottom: 80px;
+}
+
+/* Pied de page */
+
+.site-footer {
+    --focus: var(--gold);
+    overflow: hidden;
+    background: var(--brown);
+    color: var(--sand-light);
+}
+
+.site-footer .wrap {
+    display: grid;
+    grid-template-columns: 130px 1fr 1fr auto;
+    gap: 40px;
+    align-items: start;
+    padding-block: 40px;
+}
+
+.site-footer img {
+    box-sizing: content-box;
+    width: 100px;
+    height: auto;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--cream);
+}
+
+.site-footer p {
+    margin-top: 6px;
+    line-height: 1.9;
+}
+
+.site-footer nav {
+    display: grid;
+    justify-items: start;
+}
+
+.site-footer nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+}
+
+.shop .site-footer .button-outline {
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 0 16px;
+    border-color: currentColor;
+    color: inherit;
+}
+
+.shop .footer-name {
+    margin: 0;
+    color: var(--gold);
+    font-size: 17.4vw;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 0.86;
+    text-align: center;
+    white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+    .site-header .search {
+        display: none;
+    }
+
+    .checkout-grid {
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 28px;
+    }
+
+    .shelf {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tracking {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+
+    .tracking-ticket {
+        order: 2;
+        max-width: 480px;
+    }
+}
+
+@media (max-width: 820px) {
+    .wrap {
+        padding-inline: 14px;
+    }
+
+    :where(.shop) h1 {
+        font-size: 40px;
+    }
+
+    .site-header {
+        gap: 8px;
+    }
+
+    .shop .site-header .pill {
+        padding: 0 12px;
+    }
+
+    .shop .brand {
+        width: 56px;
+        padding: 4px !important;
+    }
+
+    .brand span {
+        display: none;
+    }
+
+    .languages button {
+        min-width: 34px;
+        font-size: 14px;
+    }
+
+    .hero-word {
+        inset: 100px 0 auto;
+        font-size: 29vw;
+    }
+
+    .hero-star {
+        --width: 74vw;
+        height: 42%;
+    }
+
+    .hero-side:nth-of-type(3),
+    .hero-side:nth-of-type(6) {
+        display: none;
+    }
+
+    .hero-info {
+        right: 16px;
+        bottom: 110px;
+        max-width: none;
+    }
+
+    .hero-info p {
+        margin: 4px 0 10px;
+    }
+
+    .arrows {
+        right: 12px;
+        bottom: 110px;
+        gap: 6px;
+    }
+
+    .arrows button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .aisle-wall {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 190px;
+    }
+
+    .shop .aisle:nth-child(n) {
+        grid-column: auto;
+    }
+
+    .shop .aisle:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .aisle h3 {
+        top: 14px;
+        left: 14px;
+        right: 8px;
+        font-size: 25px;
+    }
+
+    .banner-front > span:nth-child(n + 4) {
+        display: none;
+    }
+
+    .shelf-bar {
+        flex-wrap: wrap;
+    }
+
+    .shelf {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .tile-link {
+        padding: 12px 12px 0;
+    }
+
+    .tile h3 {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+        hyphenate-limit-chars: 13 5 5;
+    }
+
+    .tile > p {
+        padding: 4px 12px 0;
+    }
+
+    .tile-action {
+        padding: 10px 12px 12px;
+    }
+
+    .shop .tile-action .button {
+        padding: 0 12px;
+    }
+
+    .tile-action .stepper {
+        gap: 0;
+    }
+
+    .reels {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reel .photo {
+        height: 200px;
+    }
+
+    .reel p {
+        min-height: 0;
+    }
+
+    .services {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product,
+    .checkout-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+
+    .product-stage > .photo {
+        height: 40svh;
+    }
+
+    .checkout .ticket-column {
+        position: static;
+    }
+
+    .delivery-option {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .site-footer .wrap {
+        grid-template-columns: 100px 1fr;
+        gap: 24px;
+    }
+
+    .site-footer img {
+        width: 72px;
+    }
+
+    .site-footer .wrap > div + div {
+        grid-column: 2;
+    }
+
+    .site-footer nav {
+        grid-column: 1 / -1;
+    }
+
+    .site-footer nav a {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shop *,
+    .shop *::before,
+    .shop *::after,
+    .drawer {
+        animation: none !important;
+        transition: none !important;
+    }
+}

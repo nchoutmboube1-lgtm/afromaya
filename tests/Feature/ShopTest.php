@@ -143,4 +143,42 @@ class ShopTest extends TestCase
         $this->assertSame([4, 999], [Product::count(), $juice->refresh()->price_cents]);
         File::deleteDirectory($folder);
     }
+
+    public function test_cut_out_photos_go_first_can_be_replaced_and_keep_the_original(): void
+    {
+        Storage::fake('public');
+        $folder = sys_get_temp_dir().'/cutouts-'.uniqid();
+        File::makeDirectory($folder);
+        $picture = imagecreatetruecolor(20, 10);
+        imagesavealpha($picture, true);
+        imagefill($picture, 0, 0, imagecolorallocatealpha($picture, 0, 0, 0, 127));
+        imagewebp($picture, "{$folder}/gari.webp");
+        imagewebp($picture, "{$folder}/unknown.webp");
+        $product = Product::factory()->create(['slug' => 'gari']);
+        $original = $product->images()->create(['path' => 'products/original.webp', 'position' => 0]);
+
+        $this->artisan('catalogue:cutouts', ['folder' => $folder])->assertSuccessful();
+        $this->artisan('catalogue:cutouts', ['folder' => $folder])->assertSuccessful();
+
+        $images = $product->refresh()->images;
+        $this->assertCount(2, $images);
+        $this->assertTrue($images->last()->is($original));
+
+        $previous = $images->first()->path;
+        $this->artisan('catalogue:cutouts', ['folder' => $folder, '--replace' => true])->assertSuccessful();
+        $images = $product->refresh()->images;
+        $this->assertCount(2, $images);
+        $this->assertNotSame($previous, $images->first()->path);
+        Storage::disk('public')->assertMissing($previous);
+        Storage::disk('public')->assertExists($images->first()->path);
+
+        File::cleanDirectory($folder);
+        $remove = ['folder' => $folder, '--remove' => ['gari']];
+        $this->artisan('catalogue:cutouts', $remove)->assertSuccessful();
+        $this->artisan('catalogue:cutouts', $remove)->assertSuccessful();
+        $this->assertTrue($product->refresh()->images->sole()->is($original));
+
+        $this->artisan('catalogue:cutouts', ['folder' => "{$folder}/missing"])->assertFailed();
+        File::deleteDirectory($folder);
+    }
 }

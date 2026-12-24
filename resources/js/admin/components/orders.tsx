@@ -26,12 +26,17 @@ export function Flags({ flags }: { flags: string[] }) {
   return <>{flags.map((f) => <span key={f} className={`flag ${f}`}>{t(`flag.${f}` as Key)}</span>)}</>
 }
 
+export const proofLabel = (type: string | null): Key => (type === 'picture' || type === 'signature' ? `proof.${type}` : 'proof.other')
+
+type Step = { to: OrderStatus | 'book'; label: Key }
+
 /** The one step that usually comes next. The courier's own reports move the rest. */
-export function nextStep(order: Pick<OrderRow, 'status' | 'carrier'>, role: Role): { to: OrderStatus; label: Key } | null {
+export function nextStep(order: Pick<OrderRow, 'status' | 'carrier' | 'booked'>, role: Role): Step | null {
+  const pickup = order.carrier === 'pickup'
   switch (order.status) {
     case 'received': return { to: 'preparing', label: 'move.preparing' }
-    case 'preparing': return { to: 'prepared', label: 'move.prepared' }
-    case 'prepared': return order.carrier === 'pickup' ? { to: 'ready', label: 'move.ready' } : { to: 'handed_over', label: 'move.handed_over' }
+    case 'preparing': return pickup ? { to: 'ready', label: 'move.ready' } : { to: 'prepared', label: 'move.prepared' }
+    case 'prepared': return order.booked === false ? { to: 'book', label: 'move.book' } : { to: 'handed_over', label: 'move.handed_over' }
     case 'ready': return { to: 'collected', label: 'move.collected' }
     case 'delivery_failed': return { to: 'prepared', label: 'move.retry' }
     case 'handed_over':
@@ -41,19 +46,20 @@ export function nextStep(order: Pick<OrderRow, 'status' | 'carrier'>, role: Role
 }
 
 export function NextStepButton({ order, role, onMoved, className = 'btn quiet' }: {
-  order: OrderRow & { next_statuses?: OrderStatus[] }; role: Role; onMoved: () => void; className?: string
+  order: OrderRow & { next_statuses?: OrderStatus[] }; role: Role; onMoved: (to: Step['to']) => void; className?: string
 }) {
   const { t, error } = useI18n()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
   const step = nextStep(order, role)
-  if (!step || (order.next_statuses && !order.next_statuses.includes(step.to))) return null
+  if (!step || (step.to !== 'book' && order.next_statuses && !order.next_statuses.includes(step.to))) return null
   const go = async () => {
     setBusy(true)
     try {
-      await api.moveOrder(order.number, step.to)
-      toast(`${t('order.title', { n: order.number })}: ${t(`status.${step.to}`)}`)
-      onMoved()
+      if (step.to === 'book') await api.bookDelivery(order.number)
+      else await api.moveOrder(order.number, step.to)
+      toast(`${t('order.title', { n: order.number })}: ${t(step.to === 'book' ? 'move.booked' : `status.${step.to}`)}`)
+      onMoved(step.to)
     } catch (e) { toast(error(e), 'problem') } finally { setBusy(false) }
   }
   return <button className={className} onClick={go} disabled={busy}>{t(step.label)}<span className="sr"> ({order.number})</span></button>

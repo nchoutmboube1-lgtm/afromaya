@@ -10,6 +10,7 @@ import { LoginPage } from './pages/LoginPage'
 import { SalesPage } from './pages/SalesPage'
 import { OrdersPage } from './pages/OrdersPage'
 import { OrderPage } from './pages/OrderPage'
+import { WithdrawalsPage } from './pages/WithdrawalsPage'
 import { PreparationPage } from './pages/PreparationPage'
 import { ProductsPage } from './pages/ProductsPage'
 import { ProductPage } from './pages/ProductPage'
@@ -37,6 +38,7 @@ export function App() {
                 <Route path="/sales" element={<Only area="sales"><SalesPage /></Only>} />
                 <Route path="/orders" element={<Only area="orders"><OrdersPage /></Only>} />
                 <Route path="/orders/:number" element={<Only area="orders"><OrderPage back="/orders" /></Only>} />
+                <Route path="/withdrawals" element={<Only area="withdrawals"><WithdrawalsPage /></Only>} />
                 <Route path="/preparation" element={<Only area="preparation"><PreparationPage /></Only>} />
                 <Route path="/preparation/:number" element={<Only area="preparation"><OrderPage back="/preparation" /></Only>} />
                 <Route path="/products" element={<Only area="products"><ProductsPage /></Only>} />

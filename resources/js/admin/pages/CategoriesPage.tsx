@@ -66,7 +66,7 @@ function Editor({ category, onClose, onSaved, onDelete }: { category: Category |
   const [id, setId] = useState(category?.id ?? null)
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    if (!name.de.trim()) { setProblem(t('product.nameMissing')); return }
+    if (!locales.some((l) => name[l].trim())) { setProblem(t('product.nameMissing')); return }
     setBusy(true); setProblem('')
     try {
       const saved = await api.saveCategory(id, name)

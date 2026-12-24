@@ -14,7 +14,7 @@ const blank: Product = {
   id: 0, sku: null, name: none, description: none, ingredients: none, allergens: none, storage_instructions: none,
   format: null, content_amount: null, content_unit: null, deposit_cents: null, alcohol_percent: null, producer: null, origin: null, category_id: null,
   price_cents: null, stock: null, low_stock_threshold: 5, weight_g: null, length_mm: null, width_mm: null, height_mm: null,
-  storage: 'ambient', min_age: null, published: false, images: [],
+  storage: 'ambient', min_age: null, available: true, published: false, images: [],
 }
 
 export function ProductPage() {
@@ -41,7 +41,7 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
   const toast = useToast()
   const navigate = useNavigate()
   const separator = locale === 'en' ? '.' : ','
-  const [lang, setLang] = useState<Locale>('de')
+  const [lang, setLang] = useState<Locale>(locales.find((l) => product.name[l]) ?? 'de')
   const [name, setName] = useState(product.name)
   const [texts, setTexts] = useState({
     description: product.description, ingredients: product.ingredients, allergens: product.allergens, storage_instructions: product.storage_instructions,
@@ -56,6 +56,7 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
   const [category, setCategory] = useState(product.category_id)
   const [storage, setStorage] = useState<Storage>(product.storage)
   const [minAge, setMinAge] = useState(product.min_age)
+  const [available, setAvailable] = useState(product.available)
   const [published, setPublished] = useState(product.published)
   const [images, setImages] = useState(product.images)
   const [checked, setChecked] = useState<Record<string, boolean>>({})
@@ -68,21 +69,25 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
     length: parseCm(raw.length), width: parseCm(raw.width), height: parseCm(raw.height),
     content: parseCount(raw.content), deposit: parsePrice(raw.deposit), alcohol: parsePercent(raw.alcohol),
   }
+  // Imported products have a French name only, and must stay editable until they are translated.
+  const named = locales.some((l) => name[l].trim())
   const problems: Record<string, string | undefined> = {
-    name: name.de.trim() ? undefined : t('product.nameMissing'),
+    name: named ? undefined : t('product.nameMissing'),
     price: values.price === undefined ? t('product.priceInvalid') : undefined,
     deposit: values.deposit === undefined ? t('product.priceInvalid') : undefined,
     alcohol: values.alcohol === undefined ? t('product.alcoholInvalid') : undefined,
   }
   for (const k of ['stock', 'threshold', 'content', 'weight', 'length', 'width', 'height'] as const) problems[k] = values[k] === undefined ? t('product.numberInvalid') : undefined
-  const serverKey: Record<string, string> = { name: 'name.de', price: 'price_cents', threshold: 'low_stock_threshold', weight: 'weight_g', length: 'length_mm', width: 'width_mm', height: 'height_mm', content: 'content_amount', deposit: 'deposit_cents', alcohol: 'alcohol_percent' }
+  const serverKey: Record<string, string> = { price: 'price_cents', threshold: 'low_stock_threshold', weight: 'weight_g', length: 'length_mm', width: 'width_mm', height: 'height_mm', content: 'content_amount', deposit: 'deposit_cents', alcohol: 'alcohol_percent' }
   const shown = (k: string) => (checked[k] ? problems[k] : undefined) ?? server[serverKey[k] ?? k]?.[0]
   const missing = [
-    !name.de.trim() && t('product.name'), values.price == null && t('products.price'), category === null && t('products.category'),
+    !named && t('product.name'), values.price == null && t('products.price'), category === null && t('products.category'),
   ].filter(Boolean)
+  // Saving another field must not take a product off the shop.
+  const canPublish = missing.length === 0 || product.published
   const unitPrice = values.price && values.content
     ? t('product.unitPrice', { price: money(Math.round(values.price * 1000 / values.content)), unit: unit === 'g' ? 'kg' : 'l' }) : undefined
-  const isPublished = published && missing.length === 0
+  const isPublished = published && canPublish
 
   const bind = (k: keyof typeof raw) => ({
     value: raw[k],
@@ -95,7 +100,6 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
     e.preventDefault()
     if (Object.values(problems).some(Boolean)) {
       setChecked(Object.fromEntries(Object.keys(problems).map((k) => [k, true])))
-      if (problems.name) setLang('de')
       const form = e.currentTarget
       requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus())
       return
@@ -104,7 +108,7 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
       sku: raw.sku.trim() || null, name, ...texts, category_id: category, price_cents: values.price ?? null, stock: values.stock ?? null,
       low_stock_threshold: values.threshold ?? null, weight_g: values.weight ?? null, length_mm: values.length ?? null, width_mm: values.width ?? null,
       height_mm: values.height ?? null, format: raw.format.trim() || null, content_amount: values.content || null, content_unit: values.content ? unit : null,
-      deposit_cents: values.deposit ?? null, alcohol_percent: values.alcohol ?? null, producer: raw.producer.trim() || null, origin: raw.origin.trim() || null, storage, min_age: minAge, published: isPublished,
+      deposit_cents: values.deposit ?? null, alcohol_percent: values.alcohol ?? null, producer: raw.producer.trim() || null, origin: raw.origin.trim() || null, storage, min_age: minAge, available, published: isPublished,
     }
     setBusy(true); setServer({})
     try {
@@ -134,8 +138,8 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
         <div className="langs" role="group" aria-label={t('nav.language')}>
           {locales.map((l) => <button type="button" key={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{t(`common.lang.${l}`)}{!name[l].trim() && <i aria-label={t('fix.no_translation')} />}</button>)}
         </div>
-        <Field label={`${t('product.name')} (${t(`common.lang.${lang}`)})`} error={lang === 'de' ? shown('name') : undefined}>
-          <input lang={lang} value={name[lang]} aria-invalid={lang === 'de' && Boolean(shown('name'))} onBlur={() => lang === 'de' && setChecked((c) => ({ ...c, name: true }))} onChange={(e) => setName({ ...name, [lang]: e.target.value })} />
+        <Field label={`${t('product.name')} (${t(`common.lang.${lang}`)})`} error={shown('name')}>
+          <input lang={lang} value={name[lang]} aria-invalid={Boolean(shown('name'))} onBlur={() => setChecked((c) => ({ ...c, name: true }))} onChange={(e) => setName({ ...name, [lang]: e.target.value })} />
         </Field>
         {([['description', 'product.description', 5], ['ingredients', 'product.ingredients', 3], ['allergens', 'product.allergens', 2], ['storage_instructions', 'product.storageText', 2]] as const).map(([key, label, rows]) => (
           <Field key={key} label={`${t(label)} (${t(`common.lang.${lang}`)})`} error={server[`${key}.${lang}`]?.[0]}>
@@ -206,8 +210,9 @@ function ProductForm({ product, categories }: { product: Product; categories: Ca
           </>
         )}
       </fieldset>
-      <label className="check"><input type="checkbox" checked={isPublished} disabled={missing.length > 0} onChange={(e) => setPublished(e.target.checked)} />{t('product.published')}</label>
-      {missing.length > 0 && <p className="hint">{t('product.needsForPublish', { fields: missing.join(', ') })}</p>}
+      <label className="check"><input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />{t('product.available')}</label>
+      <label className="check"><input type="checkbox" checked={isPublished} disabled={!canPublish} onChange={(e) => setPublished(e.target.checked)} />{t('product.published')}</label>
+      {!canPublish && <p className="hint">{t('product.needsForPublish', { fields: missing.join(', ') })}</p>}
       <div className="actions sticky">
         <button className="btn strong" disabled={busy}>{t('product.save')}</button>
         {product.id > 0 && <button type="button" className="btn quiet" onClick={() => setAsking(true)}>{t('product.delete')}</button>}

@@ -28,13 +28,13 @@ export function PreparationPage() {
   const { reload } = load
   usePolling(reload)
 
-  const handAll = useCallback(async (orders: OrderRow[]) => {
+  const forAll = useCallback(async (orders: OrderRow[], act: (number: string) => Promise<unknown>, message: 'deliveries.handed' | 'prep.bookedCount') => {
     setBusy(true)
-    const results = await Promise.allSettled(orders.map((o) => api.moveOrder(o.number, 'handed_over')))
+    const results = await Promise.allSettled(orders.map((o) => act(o.number)))
     const failed = results.find((r) => r.status === 'rejected')
     const done = results.filter((r) => r.status === 'fulfilled').length
-    if (failed) toast(`${t('deliveries.handed', { n: done })}. ${error(failed.reason)}`, 'problem')
-    else toast(t('deliveries.handed', { n: done }))
+    if (failed) toast(`${t(message, { n: done })}. ${error(failed.reason)}`, 'problem')
+    else toast(t(message, { n: done }))
     setBusy(false)
     reload()
   }, [error, reload, t, toast])
@@ -43,14 +43,19 @@ export function PreparationPage() {
     <div className="content">
       <Loaded from={load} lines={8}>
         {({ todo, ready, gone }) => {
-          const forCourier = ready.filter((o) => o.status === 'prepared' && o.carrier !== 'pickup')
+          const forCourier = ready.filter((o) => o.status === 'prepared')
+          const toBook = forCourier.filter((o) => o.booked === false)
+          const toHand = forCourier.filter((o) => o.booked !== false)
           return (
             <>
               <div className="pageHead"><h1>{todo.length === 0 ? t('prep.done') : todo.length === 1 ? t('prep.headline.one') : t('prep.headline', { n: todo.length })}</h1></div>
               <div className="lanes">
                 <Lane name="todo" title={t('prep.todo')} orders={todo} empty={t('prep.noneTodo')} role={user.role} reload={reload} />
                 <Lane name="ready" title={t('prep.ready')} orders={ready} empty={t('prep.noneReady')} role={user.role} reload={reload}
-                  action={forCourier.length > 1 && <button className="btn strong" disabled={busy} onClick={() => handAll(forCourier)}>{t('prep.handAll')} ({forCourier.length})</button>} />
+                  action={<>
+                    {toBook.length > 1 && <button className="btn strong" disabled={busy} onClick={() => forAll(toBook, api.bookDelivery, 'prep.bookedCount')}>{t('prep.bookAll')} ({toBook.length})</button>}
+                    {toHand.length > 1 && <button className="btn strong" disabled={busy} onClick={() => forAll(toHand, (n) => api.moveOrder(n, 'handed_over'), 'deliveries.handed')}>{t('prep.handAll')} ({toHand.length})</button>}
+                  </>} />
                 <Lane name="gone" title={t('prep.gone')} orders={gone} empty={t('prep.noneGone')} role={user.role} reload={reload} />
               </div>
             </>

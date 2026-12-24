@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, ApiError, whenSignedOut } from './api'
 import { hasStoredLocale, useI18n } from './i18n'
-import type { User } from './types'
+import type { Me } from './types'
 
-interface Session { user: User; signOut: () => Promise<void> }
+interface Session { user: Me; signOut: () => Promise<void> }
 const Context = createContext<Session | null>(null)
 export function useSession() {
   const s = useContext(Context)
@@ -11,13 +11,13 @@ export function useSession() {
   return s
 }
 
-export function SessionProvider({ children, login }: { children: ReactNode; login: (done: (u: User) => void) => ReactNode }) {
+export function SessionProvider({ children, login }: { children: ReactNode; login: (done: (u: Me) => void) => ReactNode }) {
   const { setLocale, t, error: explain } = useI18n()
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUser] = useState<Me | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [problem, setProblem] = useState<unknown>(null)
 
-  const enter = useCallback((u: User) => {
+  const enter = useCallback((u: Me) => {
     if (!hasStoredLocale()) setLocale(u.locale)
     setUser(u)
   }, [setLocale])

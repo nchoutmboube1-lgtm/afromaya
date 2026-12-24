@@ -6,6 +6,7 @@ import { useLoad, usePolling } from '../hooks'
 import { useToast } from '../components/Toast'
 import { Loaded } from '../components/Feedback'
 import { Vase } from '../components/Vase'
+import { proofLabel } from '../components/orders'
 import type { Period, ProductIssue, SalesStats, SlotSummary } from '../types'
 
 const periods: Period[] = ['day', 'week', 'month']
@@ -64,7 +65,7 @@ export function SalesPage() {
                 {d.proofs.length === 0 && <p>{t('deliveries.noProofs')}</p>}
                 <ul className="proofs">
                   {d.proofs.map((p) => (
-                    <li key={p.number}><Link to={`/orders/${p.number}`}>{p.customer_name}</Link><span>{i18n.time(p.at)}, {p.text}</span></li>
+                    <li key={p.number}><Link to={`/orders/${p.number}`}>{p.customer_name}</Link><span>{i18n.time(p.at)}, <a href={p.url} target="_blank" rel="noreferrer">{t(proofLabel(p.type))}</a></span></li>
                   ))}
                 </ul>
               </>
@@ -76,11 +77,15 @@ export function SalesPage() {
   )
 }
 
-function Hero({ period, stats, onPeriod, onGoal }: { period: Period; stats: SalesStats; onPeriod: (p: Period) => void; onGoal: (cents: number) => void }) {
+/** The shop is closed at night, so those hours show only if something sold. */
+const openHours = (buckets: SalesStats['buckets']) => buckets.filter((b) => (Number(b.key) >= 8 && Number(b.key) <= 21) || b.current_cents > 0 || b.previous_cents > 0)
+
+function Hero({ period, stats: all, onPeriod, onGoal }: { period: Period; stats: SalesStats; onPeriod: (p: Period) => void; onGoal: (cents: number | null) => void }) {
   const i18n = useI18n()
   const { t, money, percent, error } = i18n
   const toast = useToast()
   const [picked, setPicked] = useState<number | null>(null)
+  const stats = period === 'day' ? { ...all, buckets: openHours(all.buckets) } : all
   const total = stats.buckets.reduce((sum, b) => sum + b.current_cents, 0)
   const max = Math.max(1, ...stats.buckets.flatMap((b) => [b.current_cents, b.previous_cents]))
   const best = stats.buckets.reduce((top, b, i) => (b.current_cents > stats.buckets[top].current_cents ? i : top), 0)
@@ -92,7 +97,7 @@ function Hero({ period, stats, onPeriod, onGoal }: { period: Period; stats: Sale
 
   const changeGoal = async (delta: number) => {
     const before = stats.goal_cents
-    const goal = Math.max(goalStep[period], before + delta)
+    const goal = Math.max(goalStep[period], (before ?? 0) + delta)
     onGoal(goal)
     try { await api.setGoal(period, goal) } catch (e) { onGoal(before); toast(error(e), 'problem') }
   }
@@ -110,7 +115,7 @@ function Hero({ period, stats, onPeriod, onGoal }: { period: Period; stats: Sale
           <Vase ratio={ratio} label={t('sales.vase')} />
           <div className="goalRow">
             <button className="round" onClick={() => changeGoal(-goalStep[period])} aria-label={t('sales.goalLess')}>−</button>
-            <p><strong>{t('sales.goal', { percent: percent(ratio) })}</strong><br />{t('sales.goalSet', { amount: money(stats.goal_cents, true) })}</p>
+            <p>{stats.goal_cents ? <><strong>{t('sales.goal', { percent: percent(ratio) })}</strong><br />{t('sales.goalSet', { amount: money(stats.goal_cents, true) })}</> : t('sales.goalNone')}</p>
             <button className="round" onClick={() => changeGoal(goalStep[period])} aria-label={t('sales.goalMore')}>+</button>
           </div>
         </div>
@@ -127,7 +132,7 @@ function Hero({ period, stats, onPeriod, onGoal }: { period: Period; stats: Sale
                   <i className="then" style={{ height: `${(b.previous_cents / max) * 100}%` }} />
                   <i className="now" style={{ height: `${(b.current_cents / max) * 100}%` }} />
                 </span>
-                <span className="tick">{bucketLabel(period, b.key, i18n)}</span>
+                <span className="tick">{period === 'day' ? b.key : bucketLabel(period, b.key, i18n)}</span>
               </button>
             ))}
           </div>
@@ -145,7 +150,7 @@ function Categories({ stats }: { stats: SalesStats }) {
   return (
     <ul className="hbars">
       {rows.map((c) => (
-        <li key={text(c.name)}><span>{text(c.name)}</span><i style={{ width: `${(c.total_cents / max) * 100}%` }} /><strong>{money(c.total_cents, true)}</strong></li>
+        <li key={c.name ? text(c.name) : ''}><span>{c.name ? text(c.name) : t('fix.no_category')}</span><i style={{ width: `${(c.total_cents / max) * 100}%` }} /><strong>{money(c.total_cents, true)}</strong></li>
       ))}
     </ul>
   )
@@ -153,14 +158,15 @@ function Categories({ stats }: { stats: SalesStats }) {
 
 function Slot({ title, s }: { title: string; s: SlotSummary }) {
   const { t } = useI18n()
+  const sent = s.handed_over + s.delivered + s.failed
   return (
     <div className="slot">
       <h3>{title}</h3>
-      <p>{t('deliveries.handed', { n: s.handed_over })}</p>
-      {s.handed_over > 0 && (
+      <p>{t('deliveries.handed', { n: sent })}</p>
+      {sent > 0 && (
         <>
-          <div className="meter" aria-hidden="true"><i style={{ width: `${(s.delivered / s.handed_over) * 100}%` }} /></div>
-          <p><strong>{t('deliveries.progress', { done: s.delivered, total: s.handed_over })}</strong></p>
+          <div className="meter" aria-hidden="true"><i style={{ width: `${(s.delivered / sent) * 100}%` }} /></div>
+          <p><strong>{t('deliveries.progress', { done: s.delivered, total: sent })}</strong></p>
         </>
       )}
       {s.failed > 0 && <p className="problem">{t('deliveries.failed', { n: s.failed })}</p>}

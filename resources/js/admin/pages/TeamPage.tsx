@@ -24,7 +24,7 @@ export function TeamPage() {
           <ul className="team">
             {users.map((u) => (
               <li key={u.id}>
-                <div><strong>{u.name}</strong>{u.id === me.id && ` (${t('team.you')})`}<br />{u.email}</div>
+                <div><strong>{u.name}</strong>{u.email === me.email && ` (${t('team.you')})`}<br />{u.email}</div>
                 <div>{t(`role.${u.role}`)}{!u.active && <><br /><em className="missing">{t('team.inactive')}</em></>}</div>
                 <button className="btn quiet" onClick={() => setEditing(u)}>{t('team.edit')}<span className="sr"> {u.name}</span></button>
               </li>
@@ -32,7 +32,7 @@ export function TeamPage() {
           </ul>
         )}
       </Loaded>
-      {editing && <Editor person={editing === 'new' ? null : editing} self={editing !== 'new' && editing.id === me.id} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); toast(t('team.saved')); list.reload() }} />}
+      {editing && <Editor person={editing === 'new' ? null : editing} self={editing !== 'new' && editing.email === me.email} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); toast(t('team.saved')); list.reload() }} />}
     </div>
   )
 }

@@ -90,6 +90,8 @@ fieldset { border: 0; border-top: 1px solid var(--line); padding: 20px 0 8px; ma
 .lane { background: var(--sand); border-radius: 18px; padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 12px; } .lane.ready { background: #ecd7ae; } .lane.gone { background: #dfe0c8; }
 .lane h2 { font-size: 23px; margin: 0 4px; } .lane h2 span { font-family: 'Hanken Grotesk Variable', sans-serif; font-weight: 400; } .lane > p { padding: 0 4px 8px; } .lane ul { display: grid; gap: 10px; }
 .parcel { background: #fff; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; animation: land .4s var(--ease); } .parcel .btn { margin-top: 4px; } .parcel a { font-weight: 700; font-size: 17px; }
+.pack img { object-fit: contain; border-radius: 6px; background: #fff; } .pack small, .history small { display: block; font-size: 14px; color: var(--soft); } .links { display: flex; flex-wrap: wrap; gap: 6px 20px; } .proof { max-width: 260px; max-height: 260px; border-radius: 10px; border: 1px solid var(--line); }
+main p > a, .links a { text-decoration: underline; text-underline-offset: 3px; }
 .row { display: flex; justify-content: space-between; gap: 10px; }
 .pack li { border-bottom: 1px solid var(--line); } .pack label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 54px; padding: 8px 0; } .qty { min-width: 40px; } .pack label:has(:checked) span:not(.flag) { text-decoration: line-through; color: var(--soft); }
 .history li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
@@ -97,7 +99,7 @@ fieldset { border: 0; border-top: 1px solid var(--line); padding: 20px 0 8px; ma
 .upload { position: relative; } .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; } .upload:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
 .cats li, .team li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); } .cats .noThumb { width: 64px; height: 64px; } .team li { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; }
 
-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 18px; padding: 26px; color: var(--ink); } dialog[open] { animation: land .25s var(--ease); } dialog::backdrop { background: rgb(43 27 14 / .55); } dialog > p { margin-bottom: 22px; } dialog .actions { margin-top: 18px; }
+dialog { margin: auto; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 18px; padding: 26px; color: var(--ink); } dialog[open] { animation: land .25s var(--ease); } dialog::backdrop { background: rgb(43 27 14 / .55); } dialog > p { margin-bottom: 22px; } dialog .actions { margin-top: 18px; }
 .notice { background: var(--sand); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; color: var(--ink); }
 .skeleton { display: grid; gap: 14px; } .skeleton span { height: 34px; border-radius: 8px; background: rgb(193 150 77 / .2); animation: breathe 1.4s ease-in-out infinite alternate; }
 .toasts { position: fixed; inset: 16px 16px auto; display: flex; justify-content: flex-end; pointer-events: none; z-index: 5; } .toast { background: var(--leaf); color: #fff; font-weight: 600; padding: 13px 20px; border-radius: 12px; animation: land .3s var(--ease); } .toast.problem { background: var(--bad); }

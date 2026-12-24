@@ -21,6 +21,9 @@ class ImportCatalogue extends Command
     /** Categories of the old site whose products must not travel at room temperature. */
     private const array COOLED_CATEGORIES = ['produits-surgeles' => 'frozen', 'produits-frais' => 'fresh'];
 
+    /** Shrimps without a category and Banku filed under dry goods, by source id: their labels ask for cooling. */
+    private const array COOLED_PRODUCTS = [2059 => 'frozen', 2047 => 'fresh'];
+
     /**
      * Drinks of the old site with alcohol, by source id, and the percentage where its text gives one. The palm drink
      * (2224) does not say whether it contains any, so it is held back too.
@@ -29,6 +32,9 @@ class ImportCatalogue extends Command
         2416 => null, 2411 => null, 2242 => null, 2239 => null, 2236 => null, 2233 => null, 2230 => 5.2, 2227 => 7.5,
         2224 => null, 2221 => null, 1774 => 30.0, 1750 => 40.0, 1741 => null, 1737 => null,
     ];
+
+    /** @var array{categories: array<int, array<string, array<string, string>>>, products: array<int, array<string, array<string, string>>>} */
+    private array $translations;
 
     private string $folder;
 
@@ -49,6 +55,8 @@ class ImportCatalogue extends Command
 
             return self::FAILURE;
         }
+
+        $this->translations = File::json(database_path('data/catalogue-translations.json'));
 
         foreach (File::json("{$this->folder}/categories.json") as $position => $row) {
             $this->importCategory($row, $position);
@@ -82,11 +90,12 @@ class ImportCatalogue extends Command
             return;
         }
 
+        $translations = $this->translations['categories'][$row['source_id']] ?? [];
         $previous = $category->image_path;
         $category->fill([
             'slug' => $category->slug ?? $row['slug'],
-            'name' => $this->text($row['name']),
-            'description' => $this->text($row['description']),
+            'name' => $this->text($row['name'], $translations['name'] ?? []),
+            'description' => $this->text($row['description'], $translations['description'] ?? []),
             'position' => $position,
             'image_path' => $row['image'] ? $this->storeImage($row['image'], 'categories') : $previous,
         ])->save();
@@ -134,12 +143,14 @@ class ImportCatalogue extends Command
 
         $descriptions = array_unique(array_filter([$this->plain($row['short_description']), $this->plain($row['description'])]));
 
+        $translations = $this->translations['products'][$row['source_id']] ?? [];
+
         $product->fill([
             'slug' => $product->slug ?? $this->slug($row),
             'category_id' => $category?->id,
-            'storage' => self::COOLED_CATEGORIES[$category?->slug] ?? 'ambient',
-            'name' => $this->text($row['name']),
-            'description' => $this->text(implode("\n\n", $descriptions)),
+            'storage' => self::COOLED_PRODUCTS[$row['source_id']] ?? self::COOLED_CATEGORIES[$category?->slug] ?? 'ambient',
+            'name' => $this->text($row['name'], $translations['name'] ?? []),
+            'description' => $this->text(implode("\n\n", $descriptions), $translations['description'] ?? []),
             'price_cents' => $row['price_cents'] ?: null,
             'contains_alcohol' => array_key_exists($row['source_id'], self::ALCOHOL_PERCENT),
             'alcohol_percent' => self::ALCOHOL_PERCENT[$row['source_id']] ?? null,
@@ -184,13 +195,16 @@ class ImportCatalogue extends Command
     }
 
     /**
+     * The original text with its translations.
+     *
+     * @param  array<string, string>  $translations
      * @return array<string, string>|null
      */
-    private function text(?string $html): ?array
+    private function text(?string $html, array $translations): ?array
     {
         $text = $this->plain($html);
 
-        return $text === '' ? null : [self::SOURCE_LOCALE => $text];
+        return $text === '' ? null : [self::SOURCE_LOCALE => $text, ...$translations];
     }
 
     /**
@@ -206,6 +220,7 @@ class ImportCatalogue extends Command
 
         // Leftovers of the tool the old texts were written with: "[cite : photo.jpg]" and "$250$ g".
         $text = preg_replace('/\s*\[cite\s?:[^\]]*\]/u', '', $text);
+        $text = preg_replace('/\s*\([^()\n]*\.(?:jpe?g|png)\)/i', '', $text);
         $text = str_replace(['\%', '^\circ'], ['%', ' °'], $text);
         $text = preg_replace('/\\\\text\{([^}]*)\}/', '$1', $text);
         $text = preg_replace('/\$([^$\n]{1,30})\$/', '$1', $text);

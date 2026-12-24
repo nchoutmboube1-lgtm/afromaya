@@ -21,6 +21,15 @@ class ImportCatalogue extends Command
     /** Categories of the old site whose products must not travel at room temperature. */
     private const array COOLED_CATEGORIES = ['produits-surgeles' => 'frozen', 'produits-frais' => 'fresh'];
 
+    /**
+     * Drinks of the old site with alcohol, by source id, and the percentage where its text gives one. The palm drink
+     * (2224) does not say whether it contains any, so it is held back too.
+     */
+    private const array ALCOHOL_PERCENT = [
+        2416 => null, 2411 => null, 2242 => null, 2239 => null, 2236 => null, 2233 => null, 2230 => 5.2, 2227 => 7.5,
+        2224 => null, 2221 => null, 1774 => 30.0, 1750 => 40.0, 1741 => null, 1737 => null,
+    ];
+
     private string $folder;
 
     public function __construct(private readonly ImageStore $images)
@@ -132,6 +141,8 @@ class ImportCatalogue extends Command
             'name' => $this->text($row['name']),
             'description' => $this->text(implode("\n\n", $descriptions)),
             'price_cents' => $row['price_cents'] ?: null,
+            'contains_alcohol' => array_key_exists($row['source_id'], self::ALCOHOL_PERCENT),
+            'alcohol_percent' => self::ALCOHOL_PERCENT[$row['source_id']] ?? null,
             'regular_price_cents' => $row['sale_price_cents'] ? $row['regular_price_cents'] : null,
             'available' => $row['in_stock'],
             'published' => $row['published'],

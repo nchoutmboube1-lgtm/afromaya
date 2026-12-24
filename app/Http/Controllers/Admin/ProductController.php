@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
-    private const array ISSUES = ['no_price', 'out_of_stock', 'no_category', 'no_weight', 'no_translation'];
+    private const array ISSUES = ['no_price', 'out_of_stock', 'no_category', 'no_weight', 'no_translation', 'no_min_age'];
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -129,6 +129,7 @@ class ProductController extends Controller
             'no_category' => $query->whereNull('category_id'),
             'no_weight' => $query->whereNull('weight_g'),
             'no_translation' => $query->missingTranslation(),
+            'no_min_age' => $query->missingMinAge(),
         };
     }
 

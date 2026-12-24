@@ -21,8 +21,8 @@ class AdminProductResource extends JsonResource
             ...$this->only([
                 'id', 'slug', 'sku', 'format', 'category_id', 'price_cents', 'regular_price_cents', 'deposit_cents',
                 'content_amount', 'content_unit', 'producer', 'origin', 'alcohol_percent', 'weight_g', 'length_mm',
-                'width_mm', 'height_mm', 'storage', 'min_age', 'stock', 'low_stock_threshold', 'available', 'published',
-                'updated_at',
+                'width_mm', 'height_mm', 'storage', 'contains_alcohol', 'min_age', 'stock', 'low_stock_threshold', 'available',
+                'published', 'updated_at',
             ]),
             'name' => self::texts($this->name),
             'description' => self::texts($this->description),

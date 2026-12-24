@@ -86,8 +86,10 @@ class DeliveryTest extends TestCase
         $order->items()->create(['name' => 'Rum', 'quantity' => 2, 'unit_price_cents' => 500, 'weight_g' => 900]);
         $this->actingAs(User::factory()->role(Role::Preparer)->create());
 
+        $this->getJson('/api/v1/admin/orders')->assertJsonPath('data.0.booked', false);
         $this->postJson("/api/v1/admin/orders/{$order->number}/delivery")->assertOk()->assertJsonPath('data.delivery.tracking_number', 'del_1');
         $this->postJson("/api/v1/admin/orders/{$order->number}/delivery")->assertConflict();
+        $this->getJson('/api/v1/admin/orders')->assertJsonPath('data.0.booked', true);
 
         Http::assertSentCount(2);
         Http::assertSent(fn ($request): bool => ($request['dropoff_verification'] ?? null) === ['identification' => ['min_age' => 18]]

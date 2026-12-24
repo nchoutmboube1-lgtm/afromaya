@@ -33,6 +33,17 @@ class ShopTest extends TestCase
         $this->getJson('/api/v1/categories')->assertJsonPath('data.0.products_count', 1);
     }
 
+    public function test_alcohol_is_held_back_until_its_minimum_age_is_set(): void
+    {
+        $beer = Product::factory()->create(['contains_alcohol' => true]);
+
+        $this->getJson('/api/v1/products')->assertJsonCount(0, 'data');
+        $this->getJson("/api/v1/products/{$beer->slug}")->assertNotFound();
+
+        $beer->update(['min_age' => 16]);
+        $this->getJson('/api/v1/products')->assertJsonCount(1, 'data')->assertJsonPath('data.0.min_age', 16);
+    }
+
     public function test_texts_follow_the_language_and_fall_back_to_the_original(): void
     {
         $product = Product::factory()->create(['name' => ['fr' => 'Riz', 'de' => 'Reis'], 'description' => ['fr' => 'Bon riz'], 'allergens' => ['de' => 'Keine']]);

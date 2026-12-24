@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+@source '../js/**/*.{ts,tsx}';
+@source '../views/**/*.blade.php';
+
+/* Colours of the logo */
+@theme {
+    --color-brown: #3c2918;
+    --color-gold: #c1964d;
+    --color-sand: #d5be92;
+    --color-olive: #696937;
+}

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { getQuote } from '../api';
-import { toItems, useCart } from '../cart';
+import { useCart } from '../cart';
 import { languages, useTexts, type Language } from '../i18n';
 import { shop } from '../shop';
+import { useFreshCart } from '../useFreshCart';
 import { Icon } from './Icon';
 
 const SEARCH_DELAY_MS = 300;
@@ -58,18 +58,6 @@ function Search() {
 
 function LanguagePicker() {
     const { lang, setLang, t } = useTexts();
-    const { lines, refresh } = useCart();
-
-    async function choose(next: Language) {
-        setLang(next);
-        if (lines.length === 0) return;
-        try {
-            const quote = await getQuote({ items: toItems(lines), delivery_option: null, address: null });
-            refresh(quote.items.map((item) => item.product));
-        } catch {
-            // Les noms du ticket restent dans l'ancienne langue jusqu'à la caisse.
-        }
-    }
 
     return (
         <div className="languages" role="group" aria-label={t.nav.language}>
@@ -80,7 +68,7 @@ function LanguagePicker() {
                     lang={code}
                     aria-pressed={code === lang}
                     aria-label={languages[code]}
-                    onClick={() => choose(code)}
+                    onClick={() => setLang(code)}
                 >
                     {code.toUpperCase()}
                 </button>
@@ -93,6 +81,7 @@ export function Layout() {
     const { t } = useTexts();
     const { count } = useCart();
     const { pathname } = useLocation();
+    useFreshCart();
     useEffect(() => {
         window.scrollTo(0, 0);
     }, [pathname]);

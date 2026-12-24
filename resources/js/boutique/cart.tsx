@@ -56,9 +56,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setLines((current) => {
             if (quantity <= 0) return current.filter((line) => line.product.slug !== product.slug);
             if (current.some((line) => line.product.slug === product.slug)) {
-                return current.map((line) =>
-                    line.product.slug === product.slug ? { product, quantity } : line,
-                );
+                // Le produit du ticket est à jour, celui de la page peut dater d'avant un changement de langue.
+                return current.map((line) => (line.product.slug === product.slug ? { ...line, quantity } : line));
             }
             return [...current, { product, quantity }];
         });

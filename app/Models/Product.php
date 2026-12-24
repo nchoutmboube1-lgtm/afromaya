@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
     'source_id', 'category_id', 'slug', 'sku', 'name', 'description', 'format', 'price_cents', 'regular_price_cents',
     'deposit_cents', 'content_amount', 'content_unit', 'ingredients', 'allergens',
     'storage_instructions', 'producer', 'origin', 'alcohol_percent', 'weight_g', 'length_mm', 'width_mm', 'height_mm', 'storage',
-    'min_age', 'stock', 'low_stock_threshold', 'available', 'published',
+    'contains_alcohol', 'min_age', 'stock', 'low_stock_threshold', 'available', 'published',
 ])]
 class Product extends Model
 {
@@ -43,6 +43,7 @@ class Product extends Model
             'storage_instructions' => 'json:unicode',
             'alcohol_percent' => 'float',
             'storage' => Storage::class,
+            'contains_alcohol' => 'boolean',
             'available' => 'boolean',
             'published' => 'boolean',
         ];
@@ -87,13 +88,14 @@ class Product extends Model
     }
 
     /**
-     * Products a customer can see: published, with a price.
+     * Products a customer can see: published, with a price, and with a minimum age if they contain alcohol.
      *
      * @param  Builder<self>  $query
      */
     public function scopeForSale(Builder $query): void
     {
-        $query->where('published', true)->whereNotNull('price_cents');
+        $query->where('published', true)->whereNotNull('price_cents')
+            ->where(fn (Builder $q) => $q->where('contains_alcohol', false)->orWhereNotNull('min_age'));
     }
 
     /**
@@ -102,6 +104,16 @@ class Product extends Model
     public function scopeOutOfStock(Builder $query): void
     {
         $query->where(fn (Builder $q) => $q->where('stock', 0)->orWhere('available', false));
+    }
+
+    /**
+     * Alcoholic drinks held back from sale until someone sets their minimum age.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeMissingMinAge(Builder $query): void
+    {
+        $query->where('contains_alcohol', true)->whereNull('min_age');
     }
 
     /**

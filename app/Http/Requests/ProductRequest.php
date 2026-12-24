@@ -48,6 +48,7 @@ class ProductRequest extends FormRequest
             'width_mm' => $size,
             'height_mm' => $size,
             'storage' => ['sometimes', Rule::enum(Storage::class)],
+            'contains_alcohol' => ['sometimes', 'boolean'],
             'min_age' => ['nullable', 'in:16,18'],
             'stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'low_stock_threshold' => ['nullable', 'integer', 'min:0', 'max:1000000'],

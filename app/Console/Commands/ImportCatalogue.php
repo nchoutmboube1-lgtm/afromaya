@@ -21,6 +21,15 @@ class ImportCatalogue extends Command
     /** Categories of the old site whose products must not travel at room temperature. */
     private const array COOLED_CATEGORIES = ['produits-surgeles' => 'frozen', 'produits-frais' => 'fresh'];
 
+    /**
+     * Drinks of the old site with alcohol, by source id, and the percentage where its text gives one. The palm drink
+     * (2224) does not say whether it contains any, so it is held back too.
+     */
+    private const array ALCOHOL_PERCENT = [
+        2416 => null, 2411 => null, 2242 => null, 2239 => null, 2236 => null, 2233 => null, 2230 => 5.2, 2227 => 7.5,
+        2224 => null, 2221 => null, 1774 => 30.0, 1750 => 40.0, 1741 => null, 1737 => null,
+    ];
+
     private string $folder;
 
     public function __construct(private readonly ImageStore $images)
@@ -45,11 +54,13 @@ class ImportCatalogue extends Command
             $this->importCategory($row, $position);
         }
 
-        $categories = Category::whereNotNull('source_id')->get()->keyBy('source_id');
+        $categories = Category::whereNotNull('source_id')->orderBy('position')->get();
 
         $this->withProgressBar(File::json("{$this->folder}/products.json"), function (array $row) use ($categories): void {
             foreach ($this->withoutVariants($row) as $product) {
-                $this->importProduct($product, $categories->only($product['category_source_ids'])->first());
+                $this->importProduct($product, $categories->first(
+                    fn (Category $category): bool => in_array($category->source_id, $product['category_source_ids']),
+                ));
             }
         });
 
@@ -130,6 +141,8 @@ class ImportCatalogue extends Command
             'name' => $this->text($row['name']),
             'description' => $this->text(implode("\n\n", $descriptions)),
             'price_cents' => $row['price_cents'] ?: null,
+            'contains_alcohol' => array_key_exists($row['source_id'], self::ALCOHOL_PERCENT),
+            'alcohol_percent' => self::ALCOHOL_PERCENT[$row['source_id']] ?? null,
             'regular_price_cents' => $row['sale_price_cents'] ? $row['regular_price_cents'] : null,
             'available' => $row['in_stock'],
             'published' => $row['published'],
@@ -191,6 +204,15 @@ class ImportCatalogue extends Command
         $text = html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $text = preg_replace('/[^\S\n]+/u', ' ', $text);
 
-        return trim(preg_replace("/ *\n */", "\n", preg_replace("/\n\s*\n\s*/", "\n\n", $text)));
+        // Leftovers of the tool the old texts were written with: "[cite : photo.jpg]" and "$250$ g".
+        $text = preg_replace('/\s*\[cite\s?:[^\]]*\]/u', '', $text);
+        $text = str_replace(['\%', '^\circ'], ['%', ' °'], $text);
+        $text = preg_replace('/\\\\text\{([^}]*)\}/', '$1', $text);
+        $text = preg_replace('/\$([^$\n]{1,30})\$/', '$1', $text);
+        $text = preg_replace('/ *\n */', "\n", $text);
+        $text = preg_replace('/^–\n+/mu', '– ', $text);
+        $text = preg_replace('/\n+(?=– )/u', "\n", $text);
+
+        return trim(preg_replace('/\n{3,}/', "\n\n", $text));
     }
 }

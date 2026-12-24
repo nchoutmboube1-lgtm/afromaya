@@ -33,6 +33,17 @@ class ShopTest extends TestCase
         $this->getJson('/api/v1/categories')->assertJsonPath('data.0.products_count', 1);
     }
 
+    public function test_alcohol_is_held_back_until_its_minimum_age_is_set(): void
+    {
+        $beer = Product::factory()->create(['contains_alcohol' => true]);
+
+        $this->getJson('/api/v1/products')->assertJsonCount(0, 'data');
+        $this->getJson("/api/v1/products/{$beer->slug}")->assertNotFound();
+
+        $beer->update(['min_age' => 16]);
+        $this->getJson('/api/v1/products')->assertJsonCount(1, 'data')->assertJsonPath('data.0.min_age', 16);
+    }
+
     public function test_texts_follow_the_language_and_fall_back_to_the_original(): void
     {
         $product = Product::factory()->create(['name' => ['fr' => 'Riz', 'de' => 'Reis'], 'description' => ['fr' => 'Bon riz'], 'allergens' => ['de' => 'Keine']]);
@@ -105,10 +116,10 @@ class ShopTest extends TestCase
         $folder = sys_get_temp_dir().'/catalogue-'.uniqid();
         File::makeDirectory("{$folder}/images", recursive: true);
         imagepng(imagecreatetruecolor(20, 10), "{$folder}/images/a.png");
-        $row = ['short_description' => '', 'sale_price_cents' => null, 'regular_price_cents' => 500, 'in_stock' => true, 'published' => true, 'category_source_ids' => [1], 'images' => [['file' => 'images/a.png', 'alt' => '']]];
-        File::put("{$folder}/categories.json", json_encode([['source_id' => 1, 'slug' => 'produits-surgeles', 'name' => 'Surgelés', 'description' => '', 'image' => null]]));
+        $row = ['short_description' => '', 'sale_price_cents' => null, 'regular_price_cents' => 500, 'in_stock' => true, 'published' => true, 'category_source_ids' => [71], 'images' => [['file' => 'images/a.png', 'alt' => '']]];
+        File::put("{$folder}/categories.json", json_encode([['source_id' => 71, 'slug' => 'produits-surgeles', 'name' => 'Surgelés', 'description' => '', 'image' => null]]));
         File::put("{$folder}/products.json", json_encode([
-            [...$row, 'source_id' => 10, 'slug' => 'jus', 'name' => 'Jus &amp; Co', 'description' => '<p>Frais<script>x()</script></p><p>Bon</p>', 'price_cents' => 500, 'variants' => []],
+            [...$row, 'source_id' => 10, 'slug' => 'jus', 'name' => 'Jus &amp; Co', 'description' => '<p>Frais [cite : a.jpg]<script>x()</script></p><ul><li><p>Format : $800\\text{ g}$</p></li></ul>', 'price_cents' => 500, 'variants' => []],
             [...$row, 'source_id' => 11, 'slug' => 'pack', 'name' => 'Pack', 'description' => '', 'price_cents' => 2000, 'variants' => array_map(
                 fn (int $id, string $taste): array => ['source_id' => $id, 'attributes' => [['name' => 'Goût', 'value' => $taste]], 'price_cents' => 2000, 'regular_price_cents' => 2000, 'sale_price_cents' => null, 'in_stock' => true, 'images' => ['images/a.png']],
                 [12, 13], ['cocktail', 'fruits rouges'],
@@ -117,7 +128,7 @@ class ShopTest extends TestCase
 
         $this->artisan('catalogue:import', ['folder' => $folder])->assertSuccessful();
         $juice = Product::firstWhere('source_id', 10);
-        $this->assertSame(['Jus & Co', "Frais\nBon", 'produits-surgeles'], [$juice->translate('name'), $juice->translate('description'), $juice->category->slug]);
+        $this->assertSame(['Jus & Co', "Frais\n– Format : 800 g", 'produits-surgeles'], [$juice->translate('name'), $juice->translate('description'), $juice->category->slug]);
         $this->assertSame('frozen', $juice->storage->value);
         $this->assertSame(['pack-cocktail', 'pack-fruits-rouges'], Product::where('source_id', '>', 10)->orderBy('id')->pluck('slug')->all());
 

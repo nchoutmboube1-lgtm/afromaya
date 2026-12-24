@@ -44,7 +44,7 @@ class OrderController extends Controller
 
         return AdminOrderResource::collection(
             $orders->when($filters['status'] ?? null, fn (Builder $query, string $status) => $query->where('status', $status))
-                ->withSum('items', 'quantity')->latest()->latest('id')
+                ->with('delivery')->withSum('items', 'quantity')->latest()->latest('id')
                 ->paginate($filters['per_page'] ?? 25)->withQueryString(),
         )->additional(['meta' => ['status_counts' => (object) $counts->all()]]);
     }

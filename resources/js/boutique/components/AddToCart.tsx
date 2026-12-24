@@ -1,0 +1,24 @@
+import { useCart } from '../cart';
+import { useTexts } from '../i18n';
+import type { Product } from '../types';
+import { Stepper } from './Stepper';
+
+/** Bouton d'ajout, remplacé par le réglage de quantité une fois le produit sur le ticket. */
+export function AddToCart({ product, label }: { product: Product; label: string }) {
+    const { t } = useTexts();
+    const { quantityOf, setQuantity } = useCart();
+
+    if (quantityOf(product.slug) > 0) return <Stepper product={product} />;
+    if (!product.in_stock) return <span className="unavailable">{t.product.outOfStock}</span>;
+    if (product.price_cents === null) return <span className="unavailable">{t.product.noPrice}</span>;
+    return (
+        <button
+            type="button"
+            className="button"
+            onClick={() => setQuantity(product, 1)}
+            aria-label={t.product.addNamed(product.name)}
+        >
+            {label}
+        </button>
+    );
+}
